@@ -30,6 +30,13 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == '202657103ii@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
     function isValidLostItem(data) {
       return data.keys().hasAll([
           'itemName',
@@ -95,6 +102,33 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidAdminNote(data) {
+      return data.keys().hasAll([
+          'note',
+          'verified',
+          'updatedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'note',
+          'verified',
+          'updatedBy',
+          'verifiedBy',
+          'verifiedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.note is string
+        && data.note.size() <= 500
+        && data.verified is bool
+        && isValidId(data.updatedBy)
+        && (!('verifiedBy' in data) || isValidId(data.verifiedBy))
+        && (!('verifiedAt' in data) || data.verifiedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     match /lost_items/{itemId} {
       // Public read-only access for the lost-and-found board (no PII stored)
       allow get: if isValidId(itemId);
@@ -118,12 +152,12 @@ service cloud.firestore {
         && incoming().createdBy == existing().createdBy
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && (!('photoDataUrl' in existing()) ? !('photoDataUrl' in incoming()) : ('photoDataUrl' in incoming() && incoming().photoDataUrl == existing().photoDataUrl))
         && (
           // Action 1: Mark Returned ('보관중' -> '반환 완료')
           (
             incoming().status == '반환 완료'
             && incoming().returnedBy == request.auth.uid
+            && (!('photoDataUrl' in existing()) ? !('photoDataUrl' in incoming()) : ('photoDataUrl' in incoming() && incoming().photoDataUrl == existing().photoDataUrl))
             && (!('memo' in existing()) ? !('memo' in incoming()) : ('memo' in incoming() && incoming().memo == existing().memo))
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'status',
@@ -136,8 +170,20 @@ service cloud.firestore {
           (
             incoming().status == '보관중'
             && !('returnedBy' in incoming())
+            && (!('photoDataUrl' in existing()) ? !('photoDataUrl' in incoming()) : ('photoDataUrl' in incoming() && incoming().photoDataUrl == existing().photoDataUrl))
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'memo',
+              'updatedAt'
+            ])
+          )
+          ||
+          // Action 3: Add or Update Photo while '보관중'
+          (
+            incoming().status == '보관중'
+            && !('returnedBy' in incoming())
+            && (!('memo' in existing()) ? !('memo' in incoming()) : ('memo' in incoming() && incoming().memo == existing().memo))
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'photoDataUrl',
               'updatedAt'
             ])
           )
@@ -160,6 +206,59 @@ service cloud.firestore {
         && incoming().createdAt == request.time;
 
       allow update, delete: if false;
+    }
+
+    match /lost_item_admin_notes/{itemId} {
+      // Strictly isolated: only verified admins can read or list verification notes
+      allow get: if isAdmin() && isValidId(itemId);
+      allow list: if isAdmin();
+
+      // Master Gate: linked lost_items/{itemId} must exist (or be created in same batch)
+      allow create: if isAdmin()
+        && isValidId(itemId)
+        && isValidAdminNote(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          !incoming().verified
+            ? (!('verifiedBy' in incoming()) && !('verifiedAt' in incoming()))
+            : (incoming().verifiedBy == request.auth.uid && incoming().verifiedAt == request.time)
+        )
+        && (
+          exists(/databases/$(database)/documents/lost_items/$(itemId))
+          || existsAfter(/databases/$(database)/documents/lost_items/$(itemId))
+        );
+
+      allow update: if isAdmin()
+        && isValidId(itemId)
+        && isValidAdminNote(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          !incoming().verified
+            ? (!('verifiedBy' in incoming()) && !('verifiedAt' in incoming()))
+            : (incoming().verifiedBy == request.auth.uid && incoming().verifiedAt == request.time)
+        )
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'note',
+          'verified',
+          'updatedBy',
+          'verifiedBy',
+          'verifiedAt',
+          'updatedAt'
+        ])
+        && exists(/databases/$(database)/documents/lost_items/$(itemId));
+
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /admins/{adminId} {
+      // Users can only check whether their own UID is in admins; client writes blocked
+      allow get: if isVerifiedUser() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list: if false;
+      allow create, update, delete: if false;
     }
   }
 }

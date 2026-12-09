@@ -920,6 +920,90 @@
         word-break: break-word;
       }
 
+      .admin-field {
+        padding: 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background-color: #f8fafc;
+      }
+
+      .admin-verify-box {
+        margin-top: 8px;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: var(--radius-sm);
+        background-color: #f8fafc;
+        font-size: 0.8125rem;
+      }
+
+      .admin-verify-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+
+      .admin-verify-title {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .admin-verify-status {
+        font-size: 0.75rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .admin-verify-status.is-verified {
+        color: var(--status-active);
+      }
+
+      .admin-verify-status.is-pending {
+        color: var(--text-muted);
+      }
+
+      .admin-verify-text {
+        margin: 0;
+        color: var(--text-primary);
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .admin-verify-actions {
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .admin-verify-checkbox {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        cursor: pointer;
+      }
+
+      .btn-admin-verify {
+        min-height: 32px;
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        background-color: var(--bg-surface);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+      }
+
+      .btn-admin-verify:hover:not(:disabled) {
+        background-color: var(--bg-subtle);
+      }
+
       .memo-inline-editor {
         margin-top: 10px;
         display: flex;
@@ -1198,6 +1282,18 @@
               <span class="field-hint">특징이나 보관 위치 등 참고 사항을 최대 300자까지 적을 수 있습니다.</span>
             </div>
 
+            <div id="adminMemoField" class="field admin-field hidden">
+              <label for="itemAdminMemo">관리자 전용 본인확인 메모 (비공개 · 선택)</label>
+              <textarea
+                id="itemAdminMemo"
+                name="itemAdminMemo"
+                class="textarea"
+                maxlength="500"
+                placeholder="예: 케이스 안쪽 스티커, 잠금화면 배경, 수납 카드 장수 등 (이름·연락처·학번 입력 금지)"
+              ></textarea>
+              <span class="field-hint">관리자 계정으로 로그인했을 때만 보이며 일반 사용자에게는 노출되지 않습니다.</span>
+            </div>
+
             <div class="field">
               <label for="itemPhoto">분실물 사진 (선택)</label>
               <div class="photo-upload-box">
@@ -1346,6 +1442,14 @@
         </div>
 
         <ul id="itemList" class="item-list"></ul>
+        <input
+          id="rowPhotoFileInput"
+          type="file"
+          accept="image/*"
+          class="photo-file-input"
+          aria-hidden="true"
+          tabindex="-1"
+        />
 
         <div id="listEmpty" class="empty-state">
           <p class="empty-title">표시할 분실물이 없습니다</p>
@@ -1378,6 +1482,9 @@
       // ============================================================
       const COLLECTION_LOST_ITEMS = 'lost_items';
       const COLLECTION_LOST_CATEGORIES = 'lost_categories';
+      const COLLECTION_ADMIN_NOTES = 'lost_item_admin_notes';
+      const COLLECTION_ADMINS = 'admins';
+      const BOOTSTRAP_ADMIN_EMAIL = '202657103ii@gmail.com';
       const DEFAULT_CATEGORIES = [
         '전자기기',
         '지갑·카드',
@@ -1390,6 +1497,7 @@
       const CATEGORY_NAME_MAX = 30;
       const FOUND_LOCATION_MAX = 100;
       const MEMO_MAX = 300;
+      const ADMIN_MEMO_MAX = 500;
       const PHOTO_DATA_URL_MAX = 80000;
       const PHOTO_DATA_URL_RE = /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/;
       const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -1422,6 +1530,8 @@
       const foundLocationInput = document.getElementById('foundLocation');
       const itemAcquiredDateInput = document.getElementById('itemAcquiredDate');
       const itemMemoInput = document.getElementById('itemMemo');
+      const adminMemoFieldEl = document.getElementById('adminMemoField');
+      const itemAdminMemoInput = document.getElementById('itemAdminMemo');
       const itemPhotoInput = document.getElementById('itemPhoto');
       const photoPreviewRowEl = document.getElementById('photoPreviewRow');
       const photoPreviewImgEl = document.getElementById('photoPreviewImg');
@@ -1445,6 +1555,7 @@
       const listErrorEl = document.getElementById('listError');
       const listLoadingEl = document.getElementById('listLoading');
       const itemListEl = document.getElementById('itemList');
+      const rowPhotoFileInput = document.getElementById('rowPhotoFileInput');
       const listEmptyEl = document.getElementById('listEmpty');
 
       const acquiredDateInput = document.getElementById('acquiredDate');
@@ -1468,18 +1579,24 @@
       let db = null;
       let googleProvider = null;
       let currentUser = null;
+      let isAdminUser = false;
       let authReady = false;
       let allItems = [];
       let customCategories = [];
+      let adminNotesById = new Map();
       let statusFilter = '전체';
       let categoryFilter = '전체';
       let isLoadingItems = true;
       let unsubscribeItems = null;
       let unsubscribeCategories = null;
+      let unsubscribeAdminNotes = null;
       let pendingDeleteId = null;
       let editingMemoId = null;
+      let editingAdminMemoId = null;
       let pendingPhotoDataUrl = '';
       let isProcessingPhoto = false;
+      let pendingPhotoTargetItemId = null;
+      let uploadingPhotoItemId = null;
 
       // ============================================================
       // 기능 B: 보관 기한 판정기 (즉시 동작)
@@ -1659,7 +1776,8 @@
       // ============================================================
       function updateAuthUI() {
         if (currentUser) {
-          authUserEmailEl.textContent = currentUser.email || '로그인됨';
+          const emailText = currentUser.email || '로그인됨';
+          authUserEmailEl.textContent = isAdminUser ? `관리자 · ${emailText}` : emailText;
           authUserEmailEl.classList.remove('hidden');
           authActionBtn.textContent = '로그아웃';
           authActionBtn.classList.remove('btn-dark');
@@ -1672,6 +1790,29 @@
           authActionBtn.classList.remove('btn-outline');
           authActionBtn.classList.add('btn-dark');
           registerAuthNoticeEl.classList.remove('hidden');
+        }
+
+        if (isAdminUser) {
+          adminMemoFieldEl.classList.remove('hidden');
+        } else {
+          adminMemoFieldEl.classList.add('hidden');
+          itemAdminMemoInput.value = '';
+        }
+      }
+
+      async function resolveAdminRole(user) {
+        if (!user || !user.emailVerified) {
+          return false;
+        }
+        if ((user.email || '').toLowerCase() === BOOTSTRAP_ADMIN_EMAIL.toLowerCase()) {
+          return true;
+        }
+        if (!fb || !db) return false;
+        try {
+          const adminDocSnap = await fb.getDoc(fb.doc(db, COLLECTION_ADMINS, user.uid));
+          return adminDocSnap.exists();
+        } catch {
+          return false;
         }
       }
 
@@ -1773,11 +1914,12 @@
           const li = document.createElement('li');
           li.className = 'item-row';
 
-          if (
+          const hasValidPhoto =
             typeof item.photoDataUrl === 'string' &&
             item.photoDataUrl.length <= PHOTO_DATA_URL_MAX &&
-            PHOTO_DATA_URL_RE.test(item.photoDataUrl)
-          ) {
+            PHOTO_DATA_URL_RE.test(item.photoDataUrl);
+
+          if (hasValidPhoto) {
             const thumbBtn = document.createElement('button');
             thumbBtn.type = 'button';
             thumbBtn.className = 'item-thumb-btn';
@@ -1920,6 +2062,154 @@
             mainDiv.appendChild(memoEl);
           }
 
+          if (isAdminUser) {
+            const adminNoteObj = adminNotesById.get(item.id) || null;
+            const adminNoteText =
+              adminNoteObj && typeof adminNoteObj.note === 'string'
+                ? adminNoteObj.note.trim()
+                : '';
+            const isOwnerVerified = Boolean(adminNoteObj && adminNoteObj.verified === true);
+
+            if (editingAdminMemoId === item.id) {
+              const adminBox = document.createElement('div');
+              adminBox.className = 'admin-verify-box';
+
+              const adminHead = document.createElement('div');
+              adminHead.className = 'admin-verify-head';
+
+              const adminTitle = document.createElement('span');
+              adminTitle.className = 'admin-verify-title';
+              adminTitle.textContent = '관리자 전용 본인확인 메모 (비공개)';
+              adminHead.appendChild(adminTitle);
+
+              const adminEditor = document.createElement('div');
+              adminEditor.className = 'memo-inline-editor';
+
+              const adminTextarea = document.createElement('textarea');
+              adminTextarea.className = 'textarea memo-inline-textarea';
+              adminTextarea.maxLength = ADMIN_MEMO_MAX;
+              adminTextarea.placeholder =
+                '수령자 본인확인용 비공개 특징을 입력하세요 (개인정보 입력 금지)';
+              adminTextarea.value =
+                adminNoteObj && typeof adminNoteObj.note === 'string' ? adminNoteObj.note : '';
+              adminTextarea.setAttribute('aria-label', `${item.itemName} 관리자 확인 메모 입력`);
+              adminTextarea.dataset.adminMemoEditorId = item.id;
+
+              const verifiedLabel = document.createElement('label');
+              verifiedLabel.className = 'admin-verify-checkbox';
+              const verifiedCheckbox = document.createElement('input');
+              verifiedCheckbox.type = 'checkbox';
+              verifiedCheckbox.checked = isOwnerVerified;
+              const verifiedSpan = document.createElement('span');
+              verifiedSpan.textContent = '본인확인 일치 완료';
+              verifiedLabel.append(verifiedCheckbox, verifiedSpan);
+
+              const adminFooter = document.createElement('div');
+              adminFooter.className = 'memo-inline-footer';
+
+              const adminCharCount = document.createElement('span');
+              adminCharCount.className = 'memo-char-count tabular-nums';
+              adminCharCount.textContent = `${adminTextarea.value.length} / ${ADMIN_MEMO_MAX}자`;
+              adminTextarea.addEventListener('input', () => {
+                adminCharCount.textContent = `${adminTextarea.value.length} / ${ADMIN_MEMO_MAX}자`;
+              });
+
+              const adminActions = document.createElement('div');
+              adminActions.className = 'memo-inline-actions';
+
+              const saveAdminBtn = document.createElement('button');
+              saveAdminBtn.type = 'button';
+              saveAdminBtn.className = 'btn btn-return';
+              saveAdminBtn.textContent = '저장';
+
+              const cancelAdminBtn = document.createElement('button');
+              cancelAdminBtn.type = 'button';
+              cancelAdminBtn.className = 'btn btn-cancel-inline';
+              cancelAdminBtn.textContent = '취소';
+              cancelAdminBtn.addEventListener('click', () => {
+                editingAdminMemoId = null;
+                renderList();
+              });
+
+              saveAdminBtn.addEventListener('click', () =>
+                handleSaveAdminNote(
+                  item.id,
+                  adminTextarea.value,
+                  verifiedCheckbox.checked,
+                  saveAdminBtn,
+                  cancelAdminBtn
+                )
+              );
+
+              adminActions.append(saveAdminBtn, cancelAdminBtn);
+              adminFooter.append(adminCharCount, adminActions);
+              adminEditor.append(adminTextarea, verifiedLabel, adminFooter);
+              adminBox.append(adminHead, adminEditor);
+              mainDiv.appendChild(adminBox);
+            } else if (adminNoteObj) {
+              const adminBox = document.createElement('div');
+              adminBox.className = 'admin-verify-box';
+
+              const adminHead = document.createElement('div');
+              adminHead.className = 'admin-verify-head';
+
+              const adminTitle = document.createElement('span');
+              adminTitle.className = 'admin-verify-title';
+              adminTitle.textContent = '관리자 전용 본인확인 메모 (비공개)';
+
+              const verifyStatus = document.createElement('span');
+              verifyStatus.className = `admin-verify-status ${
+                isOwnerVerified ? 'is-verified' : 'is-pending'
+              }`;
+              verifyStatus.textContent = isOwnerVerified ? '본인확인 완료' : '본인확인 대기';
+
+              adminHead.append(adminTitle, verifyStatus);
+              adminBox.appendChild(adminHead);
+
+              const adminText = document.createElement('p');
+              adminText.className = 'admin-verify-text';
+              adminText.textContent =
+                adminNoteText || '확인 메모는 비어 있으며 본인확인 상태만 기록되어 있습니다.';
+              adminBox.appendChild(adminText);
+
+              const verifyActions = document.createElement('div');
+              verifyActions.className = 'admin-verify-actions';
+
+              const toggleVerifyBtn = document.createElement('button');
+              toggleVerifyBtn.type = 'button';
+              toggleVerifyBtn.className = 'btn btn-admin-verify';
+              toggleVerifyBtn.textContent = isOwnerVerified ? '본인확인 해제' : '본인확인 완료';
+              toggleVerifyBtn.addEventListener('click', () =>
+                handleSaveAdminNote(
+                  item.id,
+                  adminNoteObj.note || '',
+                  !isOwnerVerified,
+                  toggleVerifyBtn,
+                  null
+                )
+              );
+
+              const editAdminInlineBtn = document.createElement('button');
+              editAdminInlineBtn.type = 'button';
+              editAdminInlineBtn.className = 'btn btn-admin-verify';
+              editAdminInlineBtn.textContent = '확인 메모 수정';
+              editAdminInlineBtn.addEventListener('click', () => {
+                pendingDeleteId = null;
+                editingMemoId = null;
+                editingAdminMemoId = item.id;
+                renderList();
+                const el = itemListEl.querySelector(
+                  `textarea[data-admin-memo-editor-id="${item.id}"]`
+                );
+                if (el) el.focus();
+              });
+
+              verifyActions.append(toggleVerifyBtn, editAdminInlineBtn);
+              adminBox.appendChild(verifyActions);
+              mainDiv.appendChild(adminBox);
+            }
+          }
+
           const actionDiv = document.createElement('div');
           actionDiv.className = 'item-action';
 
@@ -1943,7 +2233,59 @@
 
             actionDiv.append(confirmDeleteBtn, cancelDeleteBtn);
           } else {
+            if (isAdminUser && !adminNotesById.has(item.id)) {
+              const adminMemoBtn = document.createElement('button');
+              adminMemoBtn.type = 'button';
+              adminMemoBtn.className = 'btn btn-memo';
+              adminMemoBtn.textContent = '확인 메모';
+              adminMemoBtn.addEventListener('click', () => {
+                clearListError();
+                pendingDeleteId = null;
+                editingMemoId = null;
+                editingAdminMemoId = editingAdminMemoId === item.id ? null : item.id;
+                renderList();
+                if (editingAdminMemoId === item.id) {
+                  const el = itemListEl.querySelector(
+                    `textarea[data-admin-memo-editor-id="${item.id}"]`
+                  );
+                  if (el) el.focus();
+                }
+              });
+              actionDiv.appendChild(adminMemoBtn);
+            }
+
             if (!isReturned) {
+              const photoActionBtn = document.createElement('button');
+              photoActionBtn.type = 'button';
+              photoActionBtn.className = 'btn btn-memo';
+              if (uploadingPhotoItemId === item.id) {
+                photoActionBtn.disabled = true;
+                photoActionBtn.textContent = '사진 저장 중...';
+              } else {
+                photoActionBtn.textContent = hasValidPhoto ? '사진 변경' : '사진 추가';
+              }
+              photoActionBtn.addEventListener('click', async () => {
+                clearListError();
+                if (!fb || !db) return;
+                if (!currentUser) {
+                  showListError('사진을 추가하려면 먼저 상단의 Google 로그인을 해 주세요.');
+                  await signInWithGoogle();
+                  return;
+                }
+                if (!currentUser.emailVerified) {
+                  showListError('이메일 인증이 완료된 Google 계정만 사진을 추가할 수 있습니다.');
+                  return;
+                }
+                if (uploadingPhotoItemId) {
+                  showListError('다른 항목의 사진을 저장하고 있습니다. 잠시 후 다시 시도해 주세요.');
+                  return;
+                }
+                pendingPhotoTargetItemId = item.id;
+                rowPhotoFileInput.value = '';
+                rowPhotoFileInput.click();
+              });
+              actionDiv.appendChild(photoActionBtn);
+
               const memoBtn = document.createElement('button');
               memoBtn.type = 'button';
               memoBtn.className = 'btn btn-memo';
@@ -1960,6 +2302,7 @@
                   return;
                 }
                 pendingDeleteId = null;
+                editingAdminMemoId = null;
                 editingMemoId = editingMemoId === item.id ? null : item.id;
                 renderList();
                 if (editingMemoId === item.id) {
@@ -2000,6 +2343,7 @@
                 return;
               }
               editingMemoId = null;
+              editingAdminMemoId = null;
               pendingDeleteId = item.id;
               renderList();
             });
@@ -2119,6 +2463,52 @@
 
       photoClearBtn.addEventListener('click', () => {
         clearSelectedPhoto();
+      });
+
+      rowPhotoFileInput.addEventListener('change', async () => {
+        clearListError();
+        const targetItemId = pendingPhotoTargetItemId;
+        pendingPhotoTargetItemId = null;
+
+        const file = rowPhotoFileInput.files && rowPhotoFileInput.files[0];
+        rowPhotoFileInput.value = '';
+
+        if (!file || !targetItemId) {
+          return;
+        }
+
+        if (!file.type || !file.type.startsWith('image/')) {
+          showListError('이미지 파일(JPG, PNG, WebP 등)만 선택할 수 있습니다.');
+          return;
+        }
+
+        if (!fb || !db || !currentUser || !currentUser.emailVerified) {
+          showListError('이메일 인증이 완료된 Google 계정으로 로그인한 뒤 다시 시도해 주세요.');
+          return;
+        }
+
+        uploadingPhotoItemId = targetItemId;
+        renderList();
+
+        const docPath = `${COLLECTION_LOST_ITEMS}/${targetItemId}`;
+        try {
+          const compressedUrl = await compressImageToDataUrl(file);
+          await fb.updateDoc(fb.doc(db, COLLECTION_LOST_ITEMS, targetItemId), {
+            photoDataUrl: compressedUrl,
+            updatedAt: fb.serverTimestamp(),
+          });
+        } catch (error) {
+          const message =
+            error instanceof Error &&
+            (error.message.includes('사진') || error.message.includes('이미지') || error.message.includes('파일'))
+              ? error.message
+              : '사진 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+          showListError(message);
+          handleFirestoreError(error, OperationType.UPDATE, docPath);
+        } finally {
+          uploadingPhotoItemId = null;
+          renderList();
+        }
       });
 
       function openPhotoModal(title, src) {
@@ -2347,6 +2737,9 @@
         const foundLocation = foundLocationInput.value.trim().slice(0, FOUND_LOCATION_MAX);
         const rawAcquiredDate = itemAcquiredDateInput.value.trim();
         const memo = itemMemoInput.value.trim().slice(0, MEMO_MAX);
+        const adminMemo = isAdminUser
+          ? itemAdminMemoInput.value.trim().slice(0, ADMIN_MEMO_MAX)
+          : '';
 
         if (!itemName) {
           showRegisterFeedback('물품명을 입력해 주세요.', 'error');
@@ -2398,7 +2791,22 @@
         }
 
         try {
-          await fb.addDoc(fb.collection(db, COLLECTION_LOST_ITEMS), payload);
+          if (isAdminUser && adminMemo.length > 0) {
+            const newItemRef = fb.doc(fb.collection(db, COLLECTION_LOST_ITEMS));
+            const adminNoteRef = fb.doc(db, COLLECTION_ADMIN_NOTES, newItemRef.id);
+            const batch = fb.writeBatch(db);
+            batch.set(newItemRef, payload);
+            batch.set(adminNoteRef, {
+              note: adminMemo,
+              verified: false,
+              updatedBy: currentUser.uid,
+              createdAt: fb.serverTimestamp(),
+              updatedAt: fb.serverTimestamp(),
+            });
+            await batch.commit();
+          } else {
+            await fb.addDoc(fb.collection(db, COLLECTION_LOST_ITEMS), payload);
+          }
           registerForm.reset();
           clearSelectedPhoto();
           showRegisterFeedback(
@@ -2413,6 +2821,72 @@
           registerSubmitBtn.textContent = '등록하기';
         }
       });
+
+      async function handleSaveAdminNote(
+        itemId,
+        rawNote,
+        verified,
+        buttonEl,
+        cancelBtnEl
+      ) {
+        clearListError();
+
+        if (!fb || !db) return;
+
+        if (!currentUser || !isAdminUser) {
+          showListError('관리자 계정으로 로그인해야 본인확인 메모를 저장할 수 있습니다.');
+          return;
+        }
+
+        const note = String(rawNote || '').trim().slice(0, ADMIN_MEMO_MAX);
+        const existingNote = adminNotesById.get(itemId);
+        const prevLabel = buttonEl ? buttonEl.textContent : '';
+
+        if (buttonEl) {
+          buttonEl.disabled = true;
+          buttonEl.textContent = '저장 중...';
+        }
+        if (cancelBtnEl) cancelBtnEl.disabled = true;
+
+        const docPath = `${COLLECTION_ADMIN_NOTES}/${itemId}`;
+        try {
+          const noteRef = fb.doc(db, COLLECTION_ADMIN_NOTES, itemId);
+          if (!existingNote) {
+            const createPayload = {
+              note,
+              verified: Boolean(verified),
+              updatedBy: currentUser.uid,
+              createdAt: fb.serverTimestamp(),
+              updatedAt: fb.serverTimestamp(),
+            };
+            if (verified) {
+              createPayload.verifiedBy = currentUser.uid;
+              createPayload.verifiedAt = fb.serverTimestamp();
+            }
+            await fb.setDoc(noteRef, createPayload);
+          } else {
+            const updatePayload = {
+              note,
+              verified: Boolean(verified),
+              updatedBy: currentUser.uid,
+              updatedAt: fb.serverTimestamp(),
+              verifiedBy: verified ? currentUser.uid : fb.deleteField(),
+              verifiedAt: verified ? fb.serverTimestamp() : fb.deleteField(),
+            };
+            await fb.updateDoc(noteRef, updatePayload);
+          }
+          editingAdminMemoId = null;
+          renderList();
+        } catch (error) {
+          if (buttonEl) {
+            buttonEl.disabled = false;
+            buttonEl.textContent = prevLabel || '저장';
+          }
+          if (cancelBtnEl) cancelBtnEl.disabled = false;
+          showListError('관리자 확인 메모 저장 중 오류가 발생했습니다.');
+          handleFirestoreError(error, OperationType.WRITE, docPath);
+        }
+      }
 
       async function handleSaveMemo(itemId, rawMemo, buttonEl, cancelBtnEl) {
         clearListError();
@@ -2513,7 +2987,14 @@
 
         const docPath = `${COLLECTION_LOST_ITEMS}/${itemId}`;
         try {
-          await fb.deleteDoc(fb.doc(db, COLLECTION_LOST_ITEMS, itemId));
+          if (isAdminUser && adminNotesById.has(itemId)) {
+            const batch = fb.writeBatch(db);
+            batch.delete(fb.doc(db, COLLECTION_LOST_ITEMS, itemId));
+            batch.delete(fb.doc(db, COLLECTION_ADMIN_NOTES, itemId));
+            await batch.commit();
+          } else {
+            await fb.deleteDoc(fb.doc(db, COLLECTION_LOST_ITEMS, itemId));
+          }
           pendingDeleteId = null;
         } catch (error) {
           buttonEl.disabled = false;
@@ -2600,6 +3081,40 @@
         );
       }
 
+      function stopAdminNotesSubscription() {
+        if (unsubscribeAdminNotes) {
+          unsubscribeAdminNotes();
+          unsubscribeAdminNotes = null;
+        }
+        adminNotesById = new Map();
+        editingAdminMemoId = null;
+      }
+
+      function subscribeAdminNotes() {
+        stopAdminNotesSubscription();
+        if (!fb || !db || !isAdminUser) return;
+
+        const q = fb.query(
+          fb.collection(db, COLLECTION_ADMIN_NOTES),
+          fb.limit(100)
+        );
+
+        unsubscribeAdminNotes = fb.onSnapshot(
+          q,
+          (snapshot) => {
+            const nextMap = new Map();
+            for (const docSnap of snapshot.docs) {
+              nextMap.set(docSnap.id, docSnap.data());
+            }
+            adminNotesById = nextMap;
+            renderList();
+          },
+          (error) => {
+            handleFirestoreError(error, OperationType.LIST, COLLECTION_ADMIN_NOTES);
+          }
+        );
+      }
+
       const PROVISIONED_FIREBASE_CONFIG = {
         projectId: 'gen-lang-client-0580100821',
         appId: '1:35259918872:web:1a678d932379ac2267f16d',
@@ -2654,10 +3169,17 @@
           subscribeLostCategories();
           subscribeLostItems();
 
-          fb.onAuthStateChanged(auth, (user) => {
+          fb.onAuthStateChanged(auth, async (user) => {
             currentUser = user;
             authReady = true;
+            isAdminUser = await resolveAdminRole(user);
             updateAuthUI();
+            if (isAdminUser) {
+              subscribeAdminNotes();
+            } else {
+              stopAdminNotesSubscription();
+            }
+            renderList();
           });
         } catch (error) {
           isLoadingItems = false;
