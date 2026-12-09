@@ -1,0 +1,103 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidLostItem(data) {
+      return data.keys().hasAll([
+          'itemName',
+          'category',
+          'foundLocation',
+          'status',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'itemName',
+          'category',
+          'foundLocation',
+          'status',
+          'createdBy',
+          'returnedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.itemName is string
+        && data.itemName.size() >= 1
+        && data.itemName.size() <= 80
+        && data.category is string
+        && data.category in ['전자기기', '지갑·카드', '의류·잡화', '문구·도서', '열쇠·신분증', '기타']
+        && data.foundLocation is string
+        && data.foundLocation.size() >= 1
+        && data.foundLocation.size() <= 100
+        && data.status is string
+        && data.status in ['보관중', '반환 완료']
+        && isValidId(data.createdBy)
+        && (!('returnedBy' in data) || isValidId(data.returnedBy))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /lost_items/{itemId} {
+      // Public read-only access for the lost-and-found board (no PII stored)
+      allow get: if isValidId(itemId);
+      allow list: if true;
+
+      // Authenticated creation only: must start as '보관중' with server timestamps
+      allow create: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidLostItem(incoming())
+        && incoming().status == '보관중'
+        && !('returnedBy' in incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Authenticated state transition only: '보관중' -> '반환 완료' (Terminal lock)
+      allow update: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidLostItem(incoming())
+        && existing().status == '보관중'
+        && incoming().status == '반환 완료'
+        && incoming().returnedBy == request.auth.uid
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'returnedBy',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "분실물 안내 데스크",
+  "description": "개인정보 입력 없이 분실물을 등록·조회하고 보관 기한을 판정하는 단일 HTML 분실물 안내 데스크 앱",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
