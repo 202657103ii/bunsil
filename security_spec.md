@@ -6,6 +6,7 @@
 3. 신규 등록 시 `status`는 반드시 `'보관중'`이어야 하며 `createdBy == request.auth.uid`, `createdAt == request.time`, `updatedAt == request.time`을 만족해야 한다.
 4. 상태 전환(`update`)은 `existing().status == '보관중'`인 문서에 대해서만 `'반환 완료'`로 1회 전환할 수 있으며, `status`, `returnedBy`, `updatedAt` 외 필드는 변경할 수 없다(Terminal State Lock).
 5. `itemName`(1~80자), `foundLocation`(1~100자), `category`(허용 6종 enum), 문서 ID(`^[a-zA-Z0-9_\-]+$`, <=128자) 검증을 통해 리소스 중독 및 섀도우 필드를 차단한다.
+6. 문서 삭제(`delete`)는 Google 로그인 및 이메일 인증을 완료한 사용자에게만 허용한다.
 
 ## 2. Adversarial Payloads ("Dirty Dozen")
 1. **Unauthenticated Create**: 비로그인 사용자가 `lost_items/doc1` 생성 시도 -> `PERMISSION_DENIED`
@@ -19,4 +20,4 @@
 9. **Path ID Poisoning**: 문서 ID에 특수문자 또는 200자 문자열 사용 -> `PERMISSION_DENIED`
 10. **Field Tampering on Update**: 반환 처리 시 `itemName`이나 `foundLocation` 또는 `createdBy` 변경 시도 -> `PERMISSION_DENIED`
 11. **Terminal State Reversal**: 이미 `'반환 완료'`인 문서를 다시 `'보관중'`으로 되돌리기 시도 -> `PERMISSION_DENIED`
-12. **Unauthorized Delete**: `lost_items/{itemId}` 삭제 시도 -> `PERMISSION_DENIED`
+12. **Unauthenticated Delete**: 비로그인 사용자가 `lost_items/{itemId}` 삭제 시도 -> `PERMISSION_DENIED`

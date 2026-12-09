@@ -97,7 +97,8 @@ service cloud.firestore {
           'updatedAt'
         ]);
 
-      allow delete: if false;
+      // Authenticated deletion allowed for verified desk users
+      allow delete: if isVerifiedUser() && isValidId(itemId);
     }
   }
 }

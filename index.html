@@ -240,6 +240,48 @@
         color: var(--status-returned);
       }
 
+      .btn-delete {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 0.8125rem;
+        background-color: var(--bg-surface);
+        border-color: var(--border-subtle);
+        color: var(--text-secondary);
+      }
+
+      .btn-delete:hover:not(:disabled) {
+        background-color: var(--status-transfer-bg);
+        border-color: var(--status-transfer-border);
+        color: var(--status-transfer);
+      }
+
+      .btn-delete-confirm {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 0.8125rem;
+        background-color: var(--status-transfer);
+        border-color: var(--status-transfer);
+        color: #ffffff;
+      }
+
+      .btn-delete-confirm:hover:not(:disabled) {
+        background-color: #991b1b;
+      }
+
+      .btn-cancel-inline {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 0.8125rem;
+        background-color: var(--bg-surface);
+        border-color: var(--border-strong);
+        color: var(--text-secondary);
+      }
+
+      .btn-cancel-inline:hover:not(:disabled) {
+        background-color: var(--bg-subtle);
+        color: var(--text-primary);
+      }
+
       /* Main Layout */
       .page-shell {
         max-width: 1240px;
@@ -289,15 +331,10 @@
 
       .workspace-grid {
         display: grid;
-        grid-template-columns: 420px minmax(0, 1fr);
-        gap: 28px;
-        align-items: start;
-      }
-
-      .left-column {
-        display: flex;
-        flex-direction: column;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 24px;
+        align-items: stretch;
+        margin-bottom: 28px;
       }
 
       /* Panels (Single Elevation) */
@@ -607,6 +644,10 @@
       }
 
       .item-action {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
         flex-shrink: 0;
       }
 
@@ -737,195 +778,193 @@
         </div>
       </section>
 
+      <!-- 상단 2단: 기능 A 등록 폼 + 기능 B 보관 기한 판정기 -->
       <div class="workspace-grid">
-        <!-- 좌측: 기능 A 등록 폼 + 기능 B 보관 기한 판정기 -->
-        <div class="left-column">
-          <!-- 기능 A. 분실물 등록 -->
-          <section id="section-register" class="panel" aria-labelledby="register-title">
-            <div class="panel-header">
-              <div class="panel-kicker">기능 A</div>
-              <h2 id="register-title" class="panel-title">분실물 등록</h2>
-              <p class="panel-desc">
-                물품명, 분류, 발견 장소만 입력해 등록하며 초기 상태는 ‘보관중’으로 저장됩니다.
-              </p>
-            </div>
-
-            <div id="registerAuthNotice" class="notice">
-              <span>등록과 반환 처리는 Google 로그인 후 가능합니다.</span>
-              <button id="inlineLoginBtn" type="button" class="btn btn-outline" style="min-height: 32px; padding: 4px 10px; font-size: 0.75rem;">
-                로그인
-              </button>
-            </div>
-
-            <div id="registerFeedback" class="notice hidden" role="status" aria-live="polite"></div>
-
-            <form id="registerForm" class="form-stack" novalidate>
-              <div class="field">
-                <label for="itemName">물품명</label>
-                <input
-                  id="itemName"
-                  name="itemName"
-                  type="text"
-                  class="input"
-                  maxlength="80"
-                  placeholder="예: 검정색 무선 이어폰 케이스"
-                  required
-                />
-              </div>
-
-              <div class="field">
-                <label for="itemCategory">분류</label>
-                <select id="itemCategory" name="itemCategory" class="select" required>
-                  <option value="">분류를 선택하세요</option>
-                  <option value="전자기기">전자기기</option>
-                  <option value="지갑·카드">지갑·카드</option>
-                  <option value="의류·잡화">의류·잡화</option>
-                  <option value="문구·도서">문구·도서</option>
-                  <option value="열쇠·신분증">열쇠·신분증</option>
-                  <option value="기타">기타</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="foundLocation">발견 장소</label>
-                <input
-                  id="foundLocation"
-                  name="foundLocation"
-                  type="text"
-                  class="input"
-                  maxlength="100"
-                  placeholder="예: 본관 2층 열람실 앞 책상"
-                  required
-                />
-              </div>
-
-              <button id="registerSubmitBtn" type="submit" class="btn btn-primary">
-                등록하기
-              </button>
-            </form>
-          </section>
-
-          <!-- 기능 B. 보관 기한 판정기 -->
-          <section id="section-calculator" class="panel" aria-labelledby="calc-title">
-            <div class="panel-header">
-              <div class="panel-kicker">기능 B</div>
-              <h2 id="calc-title" class="panel-title">보관 기한 판정기</h2>
-              <p class="panel-desc">
-                경과일(기준일 − 습득일)을 계산해 보관 중 또는 이관 대상을 판정합니다.
-              </p>
-            </div>
-
-            <div id="calcError" class="notice notice-error hidden" role="alert"></div>
-
-            <form id="calcForm" class="form-stack" novalidate>
-              <div class="field-row-2">
-                <div class="field">
-                  <label for="acquiredDate">습득일</label>
-                  <input id="acquiredDate" name="acquiredDate" type="date" class="input tabular-nums" required />
-                </div>
-                <div class="field">
-                  <label for="referenceDate">기준일</label>
-                  <input id="referenceDate" name="referenceDate" type="date" class="input tabular-nums" required />
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="retentionDays">보관 기한(일)</label>
-                <input
-                  id="retentionDays"
-                  name="retentionDays"
-                  type="number"
-                  class="input tabular-nums"
-                  min="1"
-                  max="3650"
-                  step="1"
-                  value="14"
-                  required
-                />
-              </div>
-
-              <button id="calcSubmitBtn" type="submit" class="btn btn-dark">
-                계산하기
-              </button>
-            </form>
-
-            <div id="calcResultContainer" class="calc-result hidden" aria-live="polite">
-              <div id="calcResultBox" class="calc-result-box">
-                <div class="calc-status-row">
-                  <span style="font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary);">판정 결과</span>
-                  <span id="calcVerdict" class="calc-verdict"></span>
-                </div>
-                <div class="calc-metrics">
-                  <div>
-                    <div class="calc-metric-label">경과일</div>
-                    <div id="calcElapsed" class="calc-metric-value tabular-nums">0일</div>
-                  </div>
-                  <div id="calcRemainingBlock">
-                    <div id="calcRemainingLabel" class="calc-metric-label">남은 일수</div>
-                    <div id="calcRemainingValue" class="calc-metric-value tabular-nums">0일</div>
-                  </div>
-                </div>
-                <p id="calcSummaryNote" class="calc-note"></p>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <!-- 우측: 분실물 목록 보드 -->
-        <section id="section-list" class="panel" aria-labelledby="list-title">
+        <!-- 기능 A. 분실물 등록 -->
+        <section id="section-register" class="panel" aria-labelledby="register-title">
           <div class="panel-header">
-            <div class="panel-kicker">실시간 현황</div>
-            <h2 id="list-title" class="panel-title">분실물 보관 목록</h2>
+            <div class="panel-kicker">기능 A</div>
+            <h2 id="register-title" class="panel-title">분실물 등록</h2>
             <p class="panel-desc">
-              누구나 목록을 조회할 수 있으며, ‘보관중’ 물품은 로그인 후 [반환 완료]로 변경할 수 있습니다.
+              물품명, 분류, 발견 장소만 입력해 등록하며 초기 상태는 ‘보관중’으로 저장됩니다.
             </p>
           </div>
 
-          <div class="board-toolbar">
-            <div class="segmented" role="group" aria-label="상태 필터">
-              <button type="button" data-status-filter="전체" aria-pressed="true">전체</button>
-              <button type="button" data-status-filter="보관중" aria-pressed="false">보관중</button>
-              <button type="button" data-status-filter="반환 완료" aria-pressed="false">반환 완료</button>
-            </div>
-
-            <select id="categoryFilter" class="select filter-category" aria-label="분류 필터">
-              <option value="전체">전체 분류</option>
-              <option value="전자기기">전자기기</option>
-              <option value="지갑·카드">지갑·카드</option>
-              <option value="의류·잡화">의류·잡화</option>
-              <option value="문구·도서">문구·도서</option>
-              <option value="열쇠·신분증">열쇠·신분증</option>
-              <option value="기타">기타</option>
-            </select>
+          <div id="registerAuthNotice" class="notice">
+            <span>등록·반환·삭제 처리는 Google 로그인 후 가능합니다.</span>
+            <button id="inlineLoginBtn" type="button" class="btn btn-outline" style="min-height: 32px; padding: 4px 10px; font-size: 0.75rem;">
+              로그인
+            </button>
           </div>
 
-          <div id="listError" class="notice notice-error hidden" style="margin-top: 14px;" role="alert"></div>
+          <div id="registerFeedback" class="notice hidden" role="status" aria-live="polite"></div>
 
-          <div id="listLoading" class="loading-state hidden" aria-hidden="true">
-            <div class="skeleton-row">
-              <div style="flex: 1;">
-                <div class="skeleton-bar" style="width: 45%; margin-bottom: 10px;"></div>
-                <div class="skeleton-bar" style="width: 65%; height: 12px;"></div>
-              </div>
-              <div class="skeleton-bar" style="width: 84px; height: 32px;"></div>
+          <form id="registerForm" class="form-stack" novalidate>
+            <div class="field">
+              <label for="itemName">물품명</label>
+              <input
+                id="itemName"
+                name="itemName"
+                type="text"
+                class="input"
+                maxlength="80"
+                placeholder="예: 검정색 무선 이어폰 케이스"
+                required
+              />
             </div>
-            <div class="skeleton-row">
-              <div style="flex: 1;">
-                <div class="skeleton-bar" style="width: 38%; margin-bottom: 10px;"></div>
-                <div class="skeleton-bar" style="width: 58%; height: 12px;"></div>
-              </div>
-              <div class="skeleton-bar" style="width: 84px; height: 32px;"></div>
+
+            <div class="field">
+              <label for="itemCategory">분류</label>
+              <select id="itemCategory" name="itemCategory" class="select" required>
+                <option value="">분류를 선택하세요</option>
+                <option value="전자기기">전자기기</option>
+                <option value="지갑·카드">지갑·카드</option>
+                <option value="의류·잡화">의류·잡화</option>
+                <option value="문구·도서">문구·도서</option>
+                <option value="열쇠·신분증">열쇠·신분증</option>
+                <option value="기타">기타</option>
+              </select>
             </div>
+
+            <div class="field">
+              <label for="foundLocation">발견 장소</label>
+              <input
+                id="foundLocation"
+                name="foundLocation"
+                type="text"
+                class="input"
+                maxlength="100"
+                placeholder="예: 본관 2층 열람실 앞 책상"
+                required
+              />
+            </div>
+
+            <button id="registerSubmitBtn" type="submit" class="btn btn-primary">
+              등록하기
+            </button>
+          </form>
+        </section>
+
+        <!-- 기능 B. 보관 기한 판정기 -->
+        <section id="section-calculator" class="panel" aria-labelledby="calc-title">
+          <div class="panel-header">
+            <div class="panel-kicker">기능 B</div>
+            <h2 id="calc-title" class="panel-title">보관 기한 판정기</h2>
+            <p class="panel-desc">
+              경과일(기준일 − 습득일)을 계산해 보관 중 또는 이관 대상을 판정합니다.
+            </p>
           </div>
 
-          <ul id="itemList" class="item-list"></ul>
+          <div id="calcError" class="notice notice-error hidden" role="alert"></div>
 
-          <div id="listEmpty" class="empty-state">
-            <p class="empty-title">표시할 분실물이 없습니다</p>
-            <p class="empty-desc">좌측 분실물 등록 폼에서 새 습득 물품을 등록하거나 필터 조건을 변경해 보세요.</p>
+          <form id="calcForm" class="form-stack" novalidate>
+            <div class="field-row-2">
+              <div class="field">
+                <label for="acquiredDate">습득일</label>
+                <input id="acquiredDate" name="acquiredDate" type="date" class="input tabular-nums" required />
+              </div>
+              <div class="field">
+                <label for="referenceDate">기준일</label>
+                <input id="referenceDate" name="referenceDate" type="date" class="input tabular-nums" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="retentionDays">보관 기한(일)</label>
+              <input
+                id="retentionDays"
+                name="retentionDays"
+                type="number"
+                class="input tabular-nums"
+                min="1"
+                max="3650"
+                step="1"
+                value="14"
+                required
+              />
+            </div>
+
+            <button id="calcSubmitBtn" type="submit" class="btn btn-dark">
+              계산하기
+            </button>
+          </form>
+
+          <div id="calcResultContainer" class="calc-result hidden" aria-live="polite">
+            <div id="calcResultBox" class="calc-result-box">
+              <div class="calc-status-row">
+                <span style="font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary);">판정 결과</span>
+                <span id="calcVerdict" class="calc-verdict"></span>
+              </div>
+              <div class="calc-metrics">
+                <div>
+                  <div class="calc-metric-label">경과일</div>
+                  <div id="calcElapsed" class="calc-metric-value tabular-nums">0일</div>
+                </div>
+                <div id="calcRemainingBlock">
+                  <div id="calcRemainingLabel" class="calc-metric-label">남은 일수</div>
+                  <div id="calcRemainingValue" class="calc-metric-value tabular-nums">0일</div>
+                </div>
+              </div>
+              <p id="calcSummaryNote" class="calc-note"></p>
+            </div>
           </div>
         </section>
       </div>
+
+      <!-- 최하단: 분실물 보관 목록 보드 -->
+      <section id="section-list" class="panel" aria-labelledby="list-title">
+        <div class="panel-header">
+          <div class="panel-kicker">실시간 현황</div>
+          <h2 id="list-title" class="panel-title">분실물 보관 목록</h2>
+          <p class="panel-desc">
+            누구나 목록을 조회할 수 있으며, 로그인 후 [반환 완료] 처리나 [삭제]를 할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="board-toolbar">
+          <div class="segmented" role="group" aria-label="상태 필터">
+            <button type="button" data-status-filter="전체" aria-pressed="true">전체</button>
+            <button type="button" data-status-filter="보관중" aria-pressed="false">보관중</button>
+            <button type="button" data-status-filter="반환 완료" aria-pressed="false">반환 완료</button>
+          </div>
+
+          <select id="categoryFilter" class="select filter-category" aria-label="분류 필터">
+            <option value="전체">전체 분류</option>
+            <option value="전자기기">전자기기</option>
+            <option value="지갑·카드">지갑·카드</option>
+            <option value="의류·잡화">의류·잡화</option>
+            <option value="문구·도서">문구·도서</option>
+            <option value="열쇠·신분증">열쇠·신분증</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+
+        <div id="listError" class="notice notice-error hidden" style="margin-top: 14px;" role="alert"></div>
+
+        <div id="listLoading" class="loading-state hidden" aria-hidden="true">
+          <div class="skeleton-row">
+            <div style="flex: 1;">
+              <div class="skeleton-bar" style="width: 45%; margin-bottom: 10px;"></div>
+              <div class="skeleton-bar" style="width: 65%; height: 12px;"></div>
+            </div>
+            <div class="skeleton-bar" style="width: 84px; height: 32px;"></div>
+          </div>
+          <div class="skeleton-row">
+            <div style="flex: 1;">
+              <div class="skeleton-bar" style="width: 38%; margin-bottom: 10px;"></div>
+              <div class="skeleton-bar" style="width: 58%; height: 12px;"></div>
+            </div>
+            <div class="skeleton-bar" style="width: 84px; height: 32px;"></div>
+          </div>
+        </div>
+
+        <ul id="itemList" class="item-list"></ul>
+
+        <div id="listEmpty" class="empty-state">
+          <p class="empty-title">표시할 분실물이 없습니다</p>
+          <p class="empty-desc">상단 분실물 등록 폼에서 새 습득 물품을 등록하거나 필터 조건을 변경해 보세요.</p>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -949,6 +988,7 @@
         getDocFromServer,
         addDoc,
         updateDoc,
+        deleteDoc,
         onSnapshot,
         query,
         orderBy,
@@ -1033,6 +1073,7 @@
       let categoryFilter = '전체';
       let isLoadingItems = true;
       let unsubscribeItems = null;
+      let pendingDeleteId = null;
 
       // ============================================================
       // 기능 B: 보관 기한 판정기 (즉시 동작)
@@ -1363,18 +1404,59 @@
           const actionDiv = document.createElement('div');
           actionDiv.className = 'item-action';
 
-          if (!isReturned) {
-            const returnBtn = document.createElement('button');
-            returnBtn.type = 'button';
-            returnBtn.className = 'btn btn-return';
-            returnBtn.textContent = '반환 완료';
-            returnBtn.addEventListener('click', () => handleMarkReturned(item.id, returnBtn));
-            actionDiv.appendChild(returnBtn);
+          if (pendingDeleteId === item.id) {
+            const confirmDeleteBtn = document.createElement('button');
+            confirmDeleteBtn.type = 'button';
+            confirmDeleteBtn.className = 'btn btn-delete-confirm';
+            confirmDeleteBtn.textContent = '삭제 확인';
+            confirmDeleteBtn.addEventListener('click', () =>
+              handleDeleteItem(item.id, confirmDeleteBtn)
+            );
+
+            const cancelDeleteBtn = document.createElement('button');
+            cancelDeleteBtn.type = 'button';
+            cancelDeleteBtn.className = 'btn btn-cancel-inline';
+            cancelDeleteBtn.textContent = '취소';
+            cancelDeleteBtn.addEventListener('click', () => {
+              pendingDeleteId = null;
+              renderList();
+            });
+
+            actionDiv.append(confirmDeleteBtn, cancelDeleteBtn);
           } else {
-            const doneSpan = document.createElement('span');
-            doneSpan.className = 'returned-label';
-            doneSpan.textContent = '반환 처리됨';
-            actionDiv.appendChild(doneSpan);
+            if (!isReturned) {
+              const returnBtn = document.createElement('button');
+              returnBtn.type = 'button';
+              returnBtn.className = 'btn btn-return';
+              returnBtn.textContent = '반환 완료';
+              returnBtn.addEventListener('click', () => handleMarkReturned(item.id, returnBtn));
+              actionDiv.appendChild(returnBtn);
+            } else {
+              const doneSpan = document.createElement('span');
+              doneSpan.className = 'returned-label';
+              doneSpan.textContent = '반환 처리됨';
+              actionDiv.appendChild(doneSpan);
+            }
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'btn btn-delete';
+            deleteBtn.textContent = '삭제';
+            deleteBtn.addEventListener('click', async () => {
+              clearListError();
+              if (!currentUser) {
+                showListError('분실물을 삭제하려면 먼저 상단의 Google 로그인을 해 주세요.');
+                await signInWithGoogle();
+                return;
+              }
+              if (!currentUser.emailVerified) {
+                showListError('이메일 인증이 완료된 Google 계정만 삭제할 수 있습니다.');
+                return;
+              }
+              pendingDeleteId = item.id;
+              renderList();
+            });
+            actionDiv.appendChild(deleteBtn);
           }
 
           li.append(mainDiv, actionDiv);
@@ -1500,6 +1582,37 @@
         }
       }
 
+      async function handleDeleteItem(itemId, buttonEl) {
+        clearListError();
+
+        if (!db) return;
+
+        if (!currentUser) {
+          showListError('분실물을 삭제하려면 먼저 상단의 Google 로그인을 해 주세요.');
+          await signInWithGoogle();
+          return;
+        }
+
+        if (!currentUser.emailVerified) {
+          showListError('이메일 인증이 완료된 Google 계정만 삭제할 수 있습니다.');
+          return;
+        }
+
+        buttonEl.disabled = true;
+        buttonEl.textContent = '삭제 중...';
+
+        const docPath = `${COLLECTION_LOST_ITEMS}/${itemId}`;
+        try {
+          await deleteDoc(doc(db, COLLECTION_LOST_ITEMS, itemId));
+          pendingDeleteId = null;
+        } catch (error) {
+          buttonEl.disabled = false;
+          buttonEl.textContent = '삭제 확인';
+          showListError('분실물 삭제 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+          handleFirestoreError(error, OperationType.DELETE, docPath);
+        }
+      }
+
       // ============================================================
       // Firebase 초기화, 연결 확인 및 실시간 목록 구독
       // ============================================================
@@ -1549,13 +1662,44 @@
         );
       }
 
+      const PROVISIONED_FIREBASE_CONFIG = {
+        projectId: 'gen-lang-client-0580100821',
+        appId: '1:35259918872:web:1a678d932379ac2267f16d',
+        apiKey: 'AIzaSyC-gYWG6SYw8NbDsRCVjBC3XuDHAtMx-Hs',
+        authDomain: 'gen-lang-client-0580100821.firebaseapp.com',
+        firestoreDatabaseId: 'ai-studio-2ffc0fac-4213-4371-8d15-bb4a8e0a8a48',
+        storageBucket: 'gen-lang-client-0580100821.firebasestorage.app',
+        messagingSenderId: '35259918872',
+        measurementId: '',
+        oAuthClientId: '35259918872-ogprsodso982f7iri2ifu2ukfl1sf09q.apps.googleusercontent.com',
+        recaptchaSiteKey: '',
+      };
+
+      async function loadFirebaseConfig() {
+        const candidates = ['./firebase-applet-config.json', '/firebase-applet-config.json'];
+        for (const url of candidates) {
+          try {
+            const response = await fetch(url, {
+              credentials: 'same-origin',
+              cache: 'no-store',
+            });
+            if (!response.ok) continue;
+            const text = await response.text();
+            if (!text || text.trim().startsWith('<')) continue;
+            const parsed = JSON.parse(text);
+            if (parsed && parsed.apiKey && parsed.projectId && parsed.firestoreDatabaseId) {
+              return parsed;
+            }
+          } catch {
+            // Try next candidate or fallback
+          }
+        }
+        return PROVISIONED_FIREBASE_CONFIG;
+      }
+
       async function bootstrapFirebase() {
         try {
-          const response = await fetch('/firebase-applet-config.json');
-          if (!response.ok) {
-            throw new Error(`Config HTTP ${response.status}`);
-          }
-          const cfg = await response.json();
+          const cfg = await loadFirebaseConfig();
           const app = initializeApp(cfg);
           auth = getAuth(app);
           db = getFirestore(app, cfg.firestoreDatabaseId);
@@ -1572,7 +1716,8 @@
         } catch (error) {
           isLoadingItems = false;
           renderList();
-          showListError('Firebase 초기화를 완료하지 못했습니다. 설정 파일을 확인해 주세요.');
+          const detail = error instanceof Error ? error.message : String(error);
+          showListError(`Firebase 초기화를 완료하지 못했습니다. (${detail})`);
           console.error('Firebase initialization failed:', error);
         }
       }
