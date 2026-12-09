@@ -13,21 +13,22 @@
         },
         "category": {
           "type": "string",
-          "description": "분실물 분류",
-          "enum": [
-            "전자기기",
-            "지갑·카드",
-            "의류·잡화",
-            "문구·도서",
-            "열쇠·신분증",
-            "기타"
-          ]
+          "description": "분실물 분류 (기본 6종 또는 사용자가 추가한 분류명)",
+          "minLength": 1,
+          "maxLength": 30
         },
         "foundLocation": {
           "type": "string",
           "description": "분실물 발견 장소",
           "minLength": 1,
           "maxLength": 100
+        },
+        "acquiredDate": {
+          "type": "string",
+          "description": "물품 습득일 (YYYY-MM-DD, 미입력 시 등록일 기준 오늘 날짜 자동 저장)",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
         },
         "photoDataUrl": {
           "type": "string",
@@ -84,6 +85,36 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "LostCategory": {
+      "title": "LostCategory",
+      "description": "안내 데스크에서 추가한 분실물 사용자 정의 분류",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "추가된 분류명",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "추가한 사용자 인증 UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "분류 추가 서버 시각"
+        }
+      },
+      "required": [
+        "name",
+        "createdBy",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -91,7 +122,13 @@
       "schema": {
         "$ref": "#/entities/LostItem"
       },
-      "description": "분실물 안내 데스크 보관 목록 (공개 조회 허용, 인증 사용자만 등록 및 반환 완료 전환 가능)"
+      "description": "분실물 안내 데스크 보관 목록 (공개 조회 허용, 인증 사용자만 등록·메모 수정·반환 완료·삭제 가능)"
+    },
+    "/lost_categories/{categoryId}": {
+      "schema": {
+        "$ref": "#/entities/LostCategory"
+      },
+      "description": "분실물 추가 분류 목록 (공개 조회 허용, 인증 사용자만 새 분류 추가 가능)"
     }
   }
 }

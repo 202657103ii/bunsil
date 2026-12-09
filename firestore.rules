@@ -44,6 +44,7 @@ service cloud.firestore {
           'itemName',
           'category',
           'foundLocation',
+          'acquiredDate',
           'photoDataUrl',
           'memo',
           'status',
@@ -56,10 +57,16 @@ service cloud.firestore {
         && data.itemName.size() >= 1
         && data.itemName.size() <= 80
         && data.category is string
-        && data.category in ['전자기기', '지갑·카드', '의류·잡화', '문구·도서', '열쇠·신분증', '기타']
+        && data.category.size() >= 1
+        && data.category.size() <= 30
         && data.foundLocation is string
         && data.foundLocation.size() >= 1
         && data.foundLocation.size() <= 100
+        && (!('acquiredDate' in data) || (
+          data.acquiredDate is string
+          && data.acquiredDate.size() == 10
+          && data.acquiredDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        ))
         && (!('photoDataUrl' in data) || (
           data.photoDataUrl is string
           && data.photoDataUrl.size() >= 20
@@ -76,6 +83,16 @@ service cloud.firestore {
         && (!('returnedBy' in data) || isValidId(data.returnedBy))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    function isValidLostCategory(data) {
+      return data.keys().hasAll(['name', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['name', 'createdBy', 'createdAt'])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 30
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp;
     }
 
     match /lost_items/{itemId} {
@@ -128,6 +145,21 @@ service cloud.firestore {
 
       // Authenticated deletion allowed for verified desk users
       allow delete: if isVerifiedUser() && isValidId(itemId);
+    }
+
+    match /lost_categories/{categoryId} {
+      // Public read-only access so everyone sees available categories in dropdowns
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+
+      // Verified desk users can append new categories
+      allow create: if isVerifiedUser()
+        && isValidId(categoryId)
+        && isValidLostCategory(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update, delete: if false;
     }
   }
 }

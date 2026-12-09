@@ -474,6 +474,57 @@
         gap: 12px;
       }
 
+      .category-select-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .category-select-row .select {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .btn-category-toggle {
+        min-height: 42px;
+        padding: 8px 12px;
+        font-size: 0.8125rem;
+        background-color: var(--bg-surface);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+        flex-shrink: 0;
+      }
+
+      .btn-category-toggle:hover:not(:disabled) {
+        background-color: var(--bg-subtle);
+      }
+
+      .category-add-panel {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+        padding: 10px;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        background-color: var(--bg-canvas);
+      }
+
+      .category-add-panel .input {
+        flex: 1;
+        min-width: 150px;
+        min-height: 36px;
+        padding: 6px 10px;
+        font-size: 0.875rem;
+      }
+
+      .btn-category-save {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 0.8125rem;
+      }
+
       /* Inline Notice */
       .notice {
         padding: 12px 14px;
@@ -1073,15 +1124,42 @@
 
             <div class="field">
               <label for="itemCategory">분류</label>
-              <select id="itemCategory" name="itemCategory" class="select" required>
-                <option value="">분류를 선택하세요</option>
-                <option value="전자기기">전자기기</option>
-                <option value="지갑·카드">지갑·카드</option>
-                <option value="의류·잡화">의류·잡화</option>
-                <option value="문구·도서">문구·도서</option>
-                <option value="열쇠·신분증">열쇠·신분증</option>
-                <option value="기타">기타</option>
-              </select>
+              <div class="category-select-row">
+                <select id="itemCategory" name="itemCategory" class="select" required>
+                  <option value="">분류를 선택하세요</option>
+                  <option value="전자기기">전자기기</option>
+                  <option value="지갑·카드">지갑·카드</option>
+                  <option value="의류·잡화">의류·잡화</option>
+                  <option value="문구·도서">문구·도서</option>
+                  <option value="열쇠·신분증">열쇠·신분증</option>
+                  <option value="기타">기타</option>
+                </select>
+                <button
+                  id="toggleAddCategoryBtn"
+                  type="button"
+                  class="btn btn-category-toggle"
+                  aria-expanded="false"
+                  aria-controls="addCategoryPanel"
+                >
+                  + 분류 추가
+                </button>
+              </div>
+              <div id="addCategoryPanel" class="category-add-panel hidden">
+                <input
+                  id="newCategoryInput"
+                  type="text"
+                  class="input"
+                  maxlength="30"
+                  placeholder="새 분류명 입력 (예: 우산·양산)"
+                  aria-label="새 분류명"
+                />
+                <button id="addCategorySubmitBtn" type="button" class="btn btn-dark btn-category-save">
+                  추가
+                </button>
+                <button id="addCategoryCancelBtn" type="button" class="btn btn-cancel-inline">
+                  취소
+                </button>
+              </div>
             </div>
 
             <div class="field">
@@ -1095,6 +1173,17 @@
                 placeholder="예: 본관 2층 열람실 앞 책상"
                 required
               />
+            </div>
+
+            <div class="field">
+              <label for="itemAcquiredDate">습득일 (선택)</label>
+              <input
+                id="itemAcquiredDate"
+                name="itemAcquiredDate"
+                type="date"
+                class="input tabular-nums"
+              />
+              <span class="field-hint">입력하지 않고 등록하면 오늘 날짜로 자동 등록됩니다.</span>
             </div>
 
             <div class="field">
@@ -1288,7 +1377,8 @@
       // 상수 및 블루프린트 동기화 스키마 제약
       // ============================================================
       const COLLECTION_LOST_ITEMS = 'lost_items';
-      const VALID_CATEGORIES = [
+      const COLLECTION_LOST_CATEGORIES = 'lost_categories';
+      const DEFAULT_CATEGORIES = [
         '전자기기',
         '지갑·카드',
         '의류·잡화',
@@ -1297,6 +1387,7 @@
         '기타',
       ];
       const ITEM_NAME_MAX = 80;
+      const CATEGORY_NAME_MAX = 30;
       const FOUND_LOCATION_MAX = 100;
       const MEMO_MAX = 300;
       const PHOTO_DATA_URL_MAX = 80000;
@@ -1323,7 +1414,13 @@
       const registerForm = document.getElementById('registerForm');
       const itemNameInput = document.getElementById('itemName');
       const itemCategorySelect = document.getElementById('itemCategory');
+      const toggleAddCategoryBtn = document.getElementById('toggleAddCategoryBtn');
+      const addCategoryPanelEl = document.getElementById('addCategoryPanel');
+      const newCategoryInput = document.getElementById('newCategoryInput');
+      const addCategorySubmitBtn = document.getElementById('addCategorySubmitBtn');
+      const addCategoryCancelBtn = document.getElementById('addCategoryCancelBtn');
       const foundLocationInput = document.getElementById('foundLocation');
+      const itemAcquiredDateInput = document.getElementById('itemAcquiredDate');
       const itemMemoInput = document.getElementById('itemMemo');
       const itemPhotoInput = document.getElementById('itemPhoto');
       const photoPreviewRowEl = document.getElementById('photoPreviewRow');
@@ -1373,10 +1470,12 @@
       let currentUser = null;
       let authReady = false;
       let allItems = [];
+      let customCategories = [];
       let statusFilter = '전체';
       let categoryFilter = '전체';
       let isLoadingItems = true;
       let unsubscribeItems = null;
+      let unsubscribeCategories = null;
       let pendingDeleteId = null;
       let editingMemoId = null;
       let pendingPhotoDataUrl = '';
@@ -1735,6 +1834,23 @@
           const locSpan = document.createElement('span');
           locSpan.textContent = item.foundLocation;
 
+          metaDiv.append(catSpan, sep1, locSpan);
+
+          if (
+            typeof item.acquiredDate === 'string' &&
+            /^\d{4}-\d{2}-\d{2}$/.test(item.acquiredDate)
+          ) {
+            const sepAcquired = document.createElement('span');
+            sepAcquired.className = 'meta-sep';
+            sepAcquired.setAttribute('aria-hidden', 'true');
+            sepAcquired.textContent = '·';
+
+            const acquiredSpan = document.createElement('span');
+            acquiredSpan.className = 'tabular-nums';
+            acquiredSpan.textContent = `습득일 ${item.acquiredDate}`;
+            metaDiv.append(sepAcquired, acquiredSpan);
+          }
+
           const sep2 = document.createElement('span');
           sep2.className = 'meta-sep';
           sep2.setAttribute('aria-hidden', 'true');
@@ -1742,9 +1858,9 @@
 
           const dateSpan = document.createElement('span');
           dateSpan.className = 'tabular-nums';
-          dateSpan.textContent = formatKoreanDateTime(item.createdAt);
+          dateSpan.textContent = `등록 ${formatKoreanDateTime(item.createdAt)}`;
 
-          metaDiv.append(catSpan, sep1, locSpan, sep2, dateSpan);
+          metaDiv.append(sep2, dateSpan);
           mainDiv.append(headDiv, metaDiv);
 
           const currentMemo = typeof item.memo === 'string' ? item.memo.trim() : '';
@@ -2029,6 +2145,174 @@
       });
 
       // ============================================================
+      // 분류 목록 관리 (기본 분류 + Firestore 사용자 추가 분류)
+      // ============================================================
+      function getAllCategories() {
+        const result = [];
+        const seen = new Set();
+
+        const pushCategory = (rawName) => {
+          const name = typeof rawName === 'string' ? rawName.trim() : '';
+          if (!name || name === '기타' || seen.has(name)) return;
+          seen.add(name);
+          result.push(name);
+        };
+
+        for (const baseName of DEFAULT_CATEGORIES) {
+          pushCategory(baseName);
+        }
+        for (const catName of customCategories) {
+          pushCategory(catName);
+        }
+        for (const item of allItems) {
+          pushCategory(item.category);
+        }
+        result.push('기타');
+        return result;
+      }
+
+      function renderCategoryOptions(preferredItemCategory = '') {
+        const categories = getAllCategories();
+        const prevItemCategory = preferredItemCategory || itemCategorySelect.value;
+        const prevFilterCategory = categoryFilterSelect.value || categoryFilter || '전체';
+
+        itemCategorySelect.replaceChildren();
+        const placeholderOpt = document.createElement('option');
+        placeholderOpt.value = '';
+        placeholderOpt.textContent = '분류를 선택하세요';
+        itemCategorySelect.appendChild(placeholderOpt);
+
+        for (const name of categories) {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          itemCategorySelect.appendChild(opt);
+        }
+
+        if (prevItemCategory && categories.includes(prevItemCategory)) {
+          itemCategorySelect.value = prevItemCategory;
+        }
+
+        categoryFilterSelect.replaceChildren();
+        const allOpt = document.createElement('option');
+        allOpt.value = '전체';
+        allOpt.textContent = '전체 분류';
+        categoryFilterSelect.appendChild(allOpt);
+
+        for (const name of categories) {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          categoryFilterSelect.appendChild(opt);
+        }
+
+        if (prevFilterCategory === '전체' || categories.includes(prevFilterCategory)) {
+          categoryFilterSelect.value = prevFilterCategory;
+          categoryFilter = prevFilterCategory;
+        } else {
+          categoryFilterSelect.value = '전체';
+          categoryFilter = '전체';
+        }
+      }
+
+      function setAddCategoryPanelOpen(open) {
+        if (open) {
+          addCategoryPanelEl.classList.remove('hidden');
+          toggleAddCategoryBtn.setAttribute('aria-expanded', 'true');
+          newCategoryInput.focus();
+        } else {
+          addCategoryPanelEl.classList.add('hidden');
+          toggleAddCategoryBtn.setAttribute('aria-expanded', 'false');
+          newCategoryInput.value = '';
+        }
+      }
+
+      async function handleAddCategory() {
+        clearRegisterFeedback();
+
+        const name = newCategoryInput.value.trim().slice(0, CATEGORY_NAME_MAX);
+        if (!name || name === '전체') {
+          showRegisterFeedback('추가할 분류명을 입력해 주세요.', 'error');
+          newCategoryInput.focus();
+          return;
+        }
+
+        const existingCategories = getAllCategories();
+        if (existingCategories.includes(name)) {
+          renderCategoryOptions(name);
+          setAddCategoryPanelOpen(false);
+          showRegisterFeedback(`‘${name}’ 분류가 이미 있어 바로 선택했습니다.`, 'success');
+          return;
+        }
+
+        if (!fb || !db || !authReady) {
+          showRegisterFeedback('데이터베이스 연결을 준비 중입니다. 잠시 후 다시 시도해 주세요.', 'error');
+          return;
+        }
+
+        if (!currentUser) {
+          const ok = await signInWithGoogle();
+          if (!ok || !currentUser) {
+            showRegisterFeedback('분류를 추가하려면 Google 로그인을 완료해 주세요.', 'error');
+            return;
+          }
+        }
+
+        if (!currentUser.emailVerified) {
+          showRegisterFeedback('이메일 인증이 완료된 Google 계정만 분류를 추가할 수 있습니다.', 'error');
+          return;
+        }
+
+        addCategorySubmitBtn.disabled = true;
+        addCategoryCancelBtn.disabled = true;
+        addCategorySubmitBtn.textContent = '추가 중...';
+
+        try {
+          await fb.addDoc(fb.collection(db, COLLECTION_LOST_CATEGORIES), {
+            name,
+            createdBy: currentUser.uid,
+            createdAt: fb.serverTimestamp(),
+          });
+          if (!customCategories.includes(name)) {
+            customCategories.push(name);
+          }
+          renderCategoryOptions(name);
+          setAddCategoryPanelOpen(false);
+          showRegisterFeedback(`‘${name}’ 분류가 목록에 추가되었습니다.`, 'success');
+        } catch (error) {
+          showRegisterFeedback('분류 추가 중 권한 또는 네트워크 오류가 발생했습니다.', 'error');
+          handleFirestoreError(error, OperationType.CREATE, COLLECTION_LOST_CATEGORIES);
+        } finally {
+          addCategorySubmitBtn.disabled = false;
+          addCategoryCancelBtn.disabled = false;
+          addCategorySubmitBtn.textContent = '추가';
+        }
+      }
+
+      toggleAddCategoryBtn.addEventListener('click', () => {
+        const isOpen = !addCategoryPanelEl.classList.contains('hidden');
+        setAddCategoryPanelOpen(!isOpen);
+      });
+
+      addCategoryCancelBtn.addEventListener('click', () => {
+        setAddCategoryPanelOpen(false);
+      });
+
+      addCategorySubmitBtn.addEventListener('click', handleAddCategory);
+
+      newCategoryInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          handleAddCategory();
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          setAddCategoryPanelOpen(false);
+        }
+      });
+
+      renderCategoryOptions();
+
+      // ============================================================
       // Firestore 쓰기 핸들러 (등록 / 반환 완료)
       // ============================================================
       registerForm.addEventListener('submit', async (event) => {
@@ -2059,8 +2343,9 @@
         }
 
         const itemName = itemNameInput.value.trim().slice(0, ITEM_NAME_MAX);
-        const category = itemCategorySelect.value.trim();
+        const category = itemCategorySelect.value.trim().slice(0, CATEGORY_NAME_MAX);
         const foundLocation = foundLocationInput.value.trim().slice(0, FOUND_LOCATION_MAX);
+        const rawAcquiredDate = itemAcquiredDateInput.value.trim();
         const memo = itemMemoInput.value.trim().slice(0, MEMO_MAX);
 
         if (!itemName) {
@@ -2068,7 +2353,7 @@
           itemNameInput.focus();
           return;
         }
-        if (!VALID_CATEGORIES.includes(category)) {
+        if (!category || !getAllCategories().includes(category)) {
           showRegisterFeedback('분류를 선택해 주세요.', 'error');
           itemCategorySelect.focus();
           return;
@@ -2078,6 +2363,13 @@
           foundLocationInput.focus();
           return;
         }
+        if (rawAcquiredDate && parseUtcDate(rawAcquiredDate) === null) {
+          showRegisterFeedback('올바른 습득일을 선택해 주세요.', 'error');
+          itemAcquiredDateInput.focus();
+          return;
+        }
+
+        const acquiredDate = rawAcquiredDate || getTodayLocalISO();
 
         registerSubmitBtn.disabled = true;
         registerSubmitBtn.textContent = '등록 중...';
@@ -2086,6 +2378,7 @@
           itemName,
           category,
           foundLocation,
+          acquiredDate,
           status: '보관중',
           createdBy: currentUser.uid,
           createdAt: fb.serverTimestamp(),
@@ -2108,7 +2401,10 @@
           await fb.addDoc(fb.collection(db, COLLECTION_LOST_ITEMS), payload);
           registerForm.reset();
           clearSelectedPhoto();
-          showRegisterFeedback(`‘${itemName}’이(가) ‘보관중’ 상태로 등록되었습니다.`, 'success');
+          showRegisterFeedback(
+            `‘${itemName}’이(가) ‘보관중’ 상태(습득일 ${acquiredDate})로 등록되었습니다.`,
+            'success'
+          );
         } catch (error) {
           showRegisterFeedback('등록 저장 중 권한 또는 네트워크 오류가 발생했습니다.', 'error');
           handleFirestoreError(error, OperationType.CREATE, COLLECTION_LOST_ITEMS);
@@ -2265,6 +2561,7 @@
               ...docSnap.data(),
             }));
             isLoadingItems = false;
+            renderCategoryOptions();
             renderList();
           },
           (error) => {
@@ -2272,6 +2569,33 @@
             renderList();
             showListError('분실물 목록을 불러오는 중 오류가 발생했습니다.');
             handleFirestoreError(error, OperationType.LIST, COLLECTION_LOST_ITEMS);
+          }
+        );
+      }
+
+      function subscribeLostCategories() {
+        if (unsubscribeCategories) {
+          unsubscribeCategories();
+          unsubscribeCategories = null;
+        }
+
+        const q = fb.query(
+          fb.collection(db, COLLECTION_LOST_CATEGORIES),
+          fb.orderBy('createdAt', 'asc'),
+          fb.limit(50)
+        );
+
+        unsubscribeCategories = fb.onSnapshot(
+          q,
+          (snapshot) => {
+            customCategories = snapshot.docs
+              .map((docSnap) => docSnap.data()?.name)
+              .filter((name) => typeof name === 'string' && name.trim().length > 0)
+              .map((name) => name.trim().slice(0, CATEGORY_NAME_MAX));
+            renderCategoryOptions();
+          },
+          (error) => {
+            handleFirestoreError(error, OperationType.LIST, COLLECTION_LOST_CATEGORIES);
           }
         );
       }
@@ -2327,6 +2651,7 @@
           googleProvider = new fb.GoogleAuthProvider();
 
           testConnection();
+          subscribeLostCategories();
           subscribeLostItems();
 
           fb.onAuthStateChanged(auth, (user) => {
