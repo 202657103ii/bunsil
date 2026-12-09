@@ -282,6 +282,20 @@
         color: var(--text-primary);
       }
 
+      .btn-memo {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 0.8125rem;
+        background-color: var(--bg-surface);
+        border-color: var(--border-subtle);
+        color: var(--text-primary);
+      }
+
+      .btn-memo:hover:not(:disabled) {
+        background-color: var(--bg-subtle);
+        border-color: var(--border-strong);
+      }
+
       /* Main Layout */
       .page-shell {
         max-width: 1240px;
@@ -364,6 +378,33 @@
         color: var(--text-primary);
       }
 
+      .panel-title-row {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 4px;
+      }
+
+      .panel-title-row .panel-title {
+        margin-bottom: 0;
+      }
+
+      .list-count-inline {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .list-count-inline strong {
+        color: var(--status-active);
+        font-weight: 700;
+      }
+
       .panel-desc {
         margin: 0;
         font-size: 0.8125rem;
@@ -390,7 +431,8 @@
       }
 
       .input,
-      .select {
+      .select,
+      .textarea {
         width: 100%;
         min-height: 42px;
         padding: 9px 12px;
@@ -402,15 +444,28 @@
         transition: border-color 150ms ease, box-shadow 150ms ease;
       }
 
-      .input::placeholder {
+      .textarea {
+        min-height: 76px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+
+      .input::placeholder,
+      .textarea::placeholder {
         color: #94a3b8;
       }
 
       .input:focus,
-      .select:focus {
+      .select:focus,
+      .textarea:focus {
         outline: none;
         border-color: var(--accent);
         box-shadow: var(--focus-ring);
+      }
+
+      .field-hint {
+        font-size: 0.75rem;
+        color: var(--text-muted);
       }
 
       .field-row-2 {
@@ -586,6 +641,164 @@
         background-color: #fafbfc;
       }
 
+      .item-thumb-btn {
+        padding: 0;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        background-color: var(--bg-subtle);
+        width: 64px;
+        height: 64px;
+        overflow: hidden;
+        flex-shrink: 0;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: border-color 150ms ease, transform 150ms ease;
+      }
+
+      .item-thumb-btn:hover {
+        border-color: var(--accent);
+        transform: scale(1.02);
+      }
+
+      .item-thumb-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .item-thumb-fallback {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .photo-upload-box {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .photo-input-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .photo-file-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 8px 14px;
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius-md);
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: border-color 150ms ease, background-color 150ms ease;
+      }
+
+      .photo-file-label:hover {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+      }
+
+      .photo-file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+
+      .photo-hint {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .photo-preview-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        background-color: var(--bg-canvas);
+      }
+
+      .photo-preview-img {
+        width: 56px;
+        height: 56px;
+        border-radius: var(--radius-sm);
+        object-fit: cover;
+        border: 1px solid var(--border-subtle);
+        flex-shrink: 0;
+      }
+
+      .photo-preview-meta {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .photo-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background-color: rgba(15, 23, 42, 0.72);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .photo-modal-card {
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-subtle);
+        max-width: 560px;
+        width: 100%;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .photo-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .photo-modal-title {
+        margin: 0;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .photo-modal-img {
+        width: 100%;
+        max-height: 70vh;
+        object-fit: contain;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-canvas);
+      }
+
       .item-main {
         min-width: 0;
         flex: 1;
@@ -641,6 +854,51 @@
 
       .meta-sep {
         color: var(--border-strong);
+      }
+
+      .item-memo {
+        margin: 8px 0 0;
+        padding: 8px 10px;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-canvas);
+        font-size: 0.8125rem;
+        color: var(--text-primary);
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .memo-inline-editor {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .memo-inline-textarea {
+        min-height: 68px;
+        font-size: 0.8125rem;
+        padding: 8px 10px;
+      }
+
+      .memo-inline-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .memo-inline-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .memo-char-count {
+        font-size: 0.75rem;
+        color: var(--text-muted);
       }
 
       .item-action {
@@ -839,6 +1097,40 @@
               />
             </div>
 
+            <div class="field">
+              <label for="itemMemo">메모 (선택)</label>
+              <textarea
+                id="itemMemo"
+                name="itemMemo"
+                class="textarea"
+                maxlength="300"
+                placeholder="예: 검은색 가죽 케이스, 열쇠고리 부착 (이름·연락처·학번 입력 금지)"
+              ></textarea>
+              <span class="field-hint">특징이나 보관 위치 등 참고 사항을 최대 300자까지 적을 수 있습니다.</span>
+            </div>
+
+            <div class="field">
+              <label for="itemPhoto">분실물 사진 (선택)</label>
+              <div class="photo-upload-box">
+                <div class="photo-input-row">
+                  <label for="itemPhoto" class="photo-file-label">사진 선택</label>
+                  <input
+                    id="itemPhoto"
+                    name="itemPhoto"
+                    type="file"
+                    accept="image/*"
+                    class="photo-file-input"
+                  />
+                  <span class="photo-hint">사진을 넣으면 자동 압축되어 저장됩니다.</span>
+                </div>
+                <div id="photoPreviewRow" class="photo-preview-row hidden">
+                  <img id="photoPreviewImg" class="photo-preview-img" alt="선택한 분실물 사진 미리보기" referrerpolicy="no-referrer" />
+                  <span id="photoPreviewName" class="photo-preview-meta"></span>
+                  <button id="photoClearBtn" type="button" class="btn btn-cancel-inline">사진 제거</button>
+                </div>
+              </div>
+            </div>
+
             <button id="registerSubmitBtn" type="submit" class="btn btn-primary">
               등록하기
             </button>
@@ -915,7 +1207,13 @@
       <section id="section-list" class="panel" aria-labelledby="list-title">
         <div class="panel-header">
           <div class="panel-kicker">실시간 현황</div>
-          <h2 id="list-title" class="panel-title">분실물 보관 목록</h2>
+          <div class="panel-title-row">
+            <h2 id="list-title" class="panel-title">분실물 보관 목록</h2>
+            <span class="list-count-inline" aria-live="polite">
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span>보관된 물품 <strong id="listStoredCount" class="tabular-nums">0</strong>개</span>
+            </span>
+          </div>
           <p class="panel-desc">
             누구나 목록을 조회할 수 있으며, 로그인 후 [반환 완료] 처리나 [삭제]를 할 수 있습니다.
           </p>
@@ -972,29 +1270,19 @@
       <span>보관 기한 계산 기준: 경과일 = 기준일 − 습득일</span>
     </footer>
 
-    <script type="module">
-      import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
-      import {
-        getAuth,
-        GoogleAuthProvider,
-        onAuthStateChanged,
-        signInWithPopup,
-        signOut,
-      } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
-      import {
-        getFirestore,
-        collection,
-        doc,
-        getDocFromServer,
-        addDoc,
-        updateDoc,
-        deleteDoc,
-        onSnapshot,
-        query,
-        orderBy,
-        limit,
-        serverTimestamp,
-      } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+    <div id="photoModal" class="photo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+      <div class="photo-modal-card">
+        <div class="photo-modal-header">
+          <h3 id="photoModalTitle" class="photo-modal-title">분실물 사진</h3>
+          <button id="photoModalCloseBtn" type="button" class="btn btn-cancel-inline">닫기</button>
+        </div>
+        <img id="photoModalImg" class="photo-modal-img" alt="확대된 분실물 사진" referrerpolicy="no-referrer" />
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        'use strict';
 
       // ============================================================
       // 상수 및 블루프린트 동기화 스키마 제약
@@ -1010,6 +1298,9 @@
       ];
       const ITEM_NAME_MAX = 80;
       const FOUND_LOCATION_MAX = 100;
+      const MEMO_MAX = 300;
+      const PHOTO_DATA_URL_MAX = 80000;
+      const PHOTO_DATA_URL_RE = /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/;
       const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
       const OperationType = Object.freeze({
@@ -1033,11 +1324,23 @@
       const itemNameInput = document.getElementById('itemName');
       const itemCategorySelect = document.getElementById('itemCategory');
       const foundLocationInput = document.getElementById('foundLocation');
+      const itemMemoInput = document.getElementById('itemMemo');
+      const itemPhotoInput = document.getElementById('itemPhoto');
+      const photoPreviewRowEl = document.getElementById('photoPreviewRow');
+      const photoPreviewImgEl = document.getElementById('photoPreviewImg');
+      const photoPreviewNameEl = document.getElementById('photoPreviewName');
+      const photoClearBtn = document.getElementById('photoClearBtn');
       const registerSubmitBtn = document.getElementById('registerSubmitBtn');
+
+      const photoModalEl = document.getElementById('photoModal');
+      const photoModalTitleEl = document.getElementById('photoModalTitle');
+      const photoModalImgEl = document.getElementById('photoModalImg');
+      const photoModalCloseBtn = document.getElementById('photoModalCloseBtn');
 
       const countTotalEl = document.getElementById('countTotal');
       const countActiveEl = document.getElementById('countActive');
       const countReturnedEl = document.getElementById('countReturned');
+      const listStoredCountEl = document.getElementById('listStoredCount');
       const statusFilterButtons = Array.from(
         document.querySelectorAll('[data-status-filter]')
       );
@@ -1063,6 +1366,7 @@
       // ============================================================
       // 앱 상태
       // ============================================================
+      let fb = null;
       let auth = null;
       let db = null;
       let googleProvider = null;
@@ -1074,6 +1378,9 @@
       let isLoadingItems = true;
       let unsubscribeItems = null;
       let pendingDeleteId = null;
+      let editingMemoId = null;
+      let pendingPhotoDataUrl = '';
+      let isProcessingPhoto = false;
 
       // ============================================================
       // 기능 B: 보관 기한 판정기 (즉시 동작)
@@ -1270,26 +1577,34 @@
       }
 
       async function signInWithGoogle() {
-        if (!auth || !googleProvider) return;
+        if (!fb || !auth || !googleProvider) {
+          showRegisterFeedback('Firebase 인증을 준비 중입니다. 잠시 후 다시 시도해 주세요.', 'error');
+          showListError('Firebase 인증을 준비 중입니다. 잠시 후 다시 시도해 주세요.');
+          return false;
+        }
         clearRegisterFeedback();
         clearListError();
         try {
-          await signInWithPopup(auth, googleProvider);
+          const cred = await fb.signInWithPopup(auth, googleProvider);
+          currentUser = cred.user || auth.currentUser;
+          updateAuthUI();
+          return Boolean(currentUser);
         } catch (error) {
           if (error && error.code === 'auth/popup-closed-by-user') {
-            return;
+            return false;
           }
-          showRegisterFeedback(
-            'Google 로그인 중 문제가 발생했습니다. 팝업 차단 여부를 확인해 주세요.',
-            'error'
-          );
+          const code = error && error.code ? ` (${error.code})` : '';
+          const msg = `Google 로그인 중 문제가 발생했습니다. 팝업 차단 여부를 확인해 주세요.${code}`;
+          showRegisterFeedback(msg, 'error');
+          showListError(msg);
+          return false;
         }
       }
 
       async function signOutGoogle() {
-        if (!auth) return;
+        if (!fb || !auth) return;
         try {
-          await signOut(auth);
+          await fb.signOut(auth);
           clearRegisterFeedback();
         } catch (error) {
           showRegisterFeedback('로그아웃 처리 중 오류가 발생했습니다.', 'error');
@@ -1319,6 +1634,7 @@
         countTotalEl.textContent = String(total);
         countActiveEl.textContent = String(active);
         countReturnedEl.textContent = String(returned);
+        listStoredCountEl.textContent = String(active);
       }
 
       function renderList() {
@@ -1357,6 +1673,36 @@
         for (const item of filtered) {
           const li = document.createElement('li');
           li.className = 'item-row';
+
+          if (
+            typeof item.photoDataUrl === 'string' &&
+            item.photoDataUrl.length <= PHOTO_DATA_URL_MAX &&
+            PHOTO_DATA_URL_RE.test(item.photoDataUrl)
+          ) {
+            const thumbBtn = document.createElement('button');
+            thumbBtn.type = 'button';
+            thumbBtn.className = 'item-thumb-btn';
+            thumbBtn.setAttribute('aria-label', `${item.itemName} 사진 크게 보기`);
+
+            const thumbImg = document.createElement('img');
+            thumbImg.className = 'item-thumb-img';
+            thumbImg.src = item.photoDataUrl;
+            thumbImg.alt = `${item.itemName} 사진`;
+            thumbImg.referrerPolicy = 'no-referrer';
+            thumbImg.addEventListener('error', () => {
+              thumbBtn.replaceChildren();
+              const fallback = document.createElement('span');
+              fallback.className = 'item-thumb-fallback';
+              fallback.textContent = '이미지 없음';
+              thumbBtn.appendChild(fallback);
+            });
+
+            thumbBtn.addEventListener('click', () => {
+              openPhotoModal(item.itemName, item.photoDataUrl);
+            });
+            thumbBtn.appendChild(thumbImg);
+            li.appendChild(thumbBtn);
+          }
 
           const mainDiv = document.createElement('div');
           mainDiv.className = 'item-main';
@@ -1401,6 +1747,63 @@
           metaDiv.append(catSpan, sep1, locSpan, sep2, dateSpan);
           mainDiv.append(headDiv, metaDiv);
 
+          const currentMemo = typeof item.memo === 'string' ? item.memo.trim() : '';
+
+          if (editingMemoId === item.id && !isReturned) {
+            const editorDiv = document.createElement('div');
+            editorDiv.className = 'memo-inline-editor';
+
+            const memoTextarea = document.createElement('textarea');
+            memoTextarea.className = 'textarea memo-inline-textarea';
+            memoTextarea.maxLength = MEMO_MAX;
+            memoTextarea.placeholder = '물품 특징이나 보관 참고 사항을 입력하세요 (개인정보 입력 금지)';
+            memoTextarea.value = typeof item.memo === 'string' ? item.memo : '';
+            memoTextarea.setAttribute('aria-label', `${item.itemName} 메모 입력`);
+            memoTextarea.dataset.memoEditorId = item.id;
+
+            const editorFooter = document.createElement('div');
+            editorFooter.className = 'memo-inline-footer';
+
+            const charCountEl = document.createElement('span');
+            charCountEl.className = 'memo-char-count tabular-nums';
+            charCountEl.textContent = `${memoTextarea.value.length} / ${MEMO_MAX}자`;
+
+            memoTextarea.addEventListener('input', () => {
+              charCountEl.textContent = `${memoTextarea.value.length} / ${MEMO_MAX}자`;
+            });
+
+            const editorActions = document.createElement('div');
+            editorActions.className = 'memo-inline-actions';
+
+            const saveMemoBtn = document.createElement('button');
+            saveMemoBtn.type = 'button';
+            saveMemoBtn.className = 'btn btn-return';
+            saveMemoBtn.textContent = '메모 저장';
+
+            const cancelMemoBtn = document.createElement('button');
+            cancelMemoBtn.type = 'button';
+            cancelMemoBtn.className = 'btn btn-cancel-inline';
+            cancelMemoBtn.textContent = '취소';
+            cancelMemoBtn.addEventListener('click', () => {
+              editingMemoId = null;
+              renderList();
+            });
+
+            saveMemoBtn.addEventListener('click', () =>
+              handleSaveMemo(item.id, memoTextarea.value, saveMemoBtn, cancelMemoBtn)
+            );
+
+            editorActions.append(saveMemoBtn, cancelMemoBtn);
+            editorFooter.append(charCountEl, editorActions);
+            editorDiv.append(memoTextarea, editorFooter);
+            mainDiv.appendChild(editorDiv);
+          } else if (currentMemo) {
+            const memoEl = document.createElement('p');
+            memoEl.className = 'item-memo';
+            memoEl.textContent = `메모: ${currentMemo}`;
+            mainDiv.appendChild(memoEl);
+          }
+
           const actionDiv = document.createElement('div');
           actionDiv.className = 'item-action';
 
@@ -1425,6 +1828,33 @@
             actionDiv.append(confirmDeleteBtn, cancelDeleteBtn);
           } else {
             if (!isReturned) {
+              const memoBtn = document.createElement('button');
+              memoBtn.type = 'button';
+              memoBtn.className = 'btn btn-memo';
+              memoBtn.textContent = currentMemo ? '메모 수정' : '메모';
+              memoBtn.addEventListener('click', async () => {
+                clearListError();
+                if (!currentUser) {
+                  showListError('메모를 작성하거나 수정하려면 먼저 상단의 Google 로그인을 해 주세요.');
+                  await signInWithGoogle();
+                  return;
+                }
+                if (!currentUser.emailVerified) {
+                  showListError('이메일 인증이 완료된 Google 계정만 메모를 수정할 수 있습니다.');
+                  return;
+                }
+                pendingDeleteId = null;
+                editingMemoId = editingMemoId === item.id ? null : item.id;
+                renderList();
+                if (editingMemoId === item.id) {
+                  const activeTextarea = itemListEl.querySelector(
+                    `textarea[data-memo-editor-id="${item.id}"]`
+                  );
+                  if (activeTextarea) activeTextarea.focus();
+                }
+              });
+              actionDiv.appendChild(memoBtn);
+
               const returnBtn = document.createElement('button');
               returnBtn.type = 'button';
               returnBtn.className = 'btn btn-return';
@@ -1453,6 +1883,7 @@
                 showListError('이메일 인증이 완료된 Google 계정만 삭제할 수 있습니다.');
                 return;
               }
+              editingMemoId = null;
               pendingDeleteId = item.id;
               renderList();
             });
@@ -1482,21 +1913,144 @@
       });
 
       // ============================================================
+      // 사진 압축, 미리보기 및 확대 모달
+      // ============================================================
+      function clearSelectedPhoto() {
+        pendingPhotoDataUrl = '';
+        itemPhotoInput.value = '';
+        photoPreviewImgEl.removeAttribute('src');
+        photoPreviewNameEl.textContent = '';
+        photoPreviewRowEl.classList.add('hidden');
+      }
+
+      function loadImageFromFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('이미지를 읽을 수 없습니다.'));
+            img.src = String(reader.result || '');
+          };
+          reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function compressImageToDataUrl(file) {
+        const img = await loadImageFromFile(file);
+        const maxSides = [360, 280, 220];
+        const qualities = [0.72, 0.58, 0.45, 0.34];
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          throw new Error('브라우저 캔버스를 사용할 수 없습니다.');
+        }
+
+        for (const maxSide of maxSides) {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const width = Math.max(1, Math.round(img.width * scale));
+          const height = Math.max(1, Math.round(img.height * scale));
+          canvas.width = width;
+          canvas.height = height;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+
+          for (const q of qualities) {
+            const dataUrl = canvas.toDataURL('image/jpeg', q);
+            if (dataUrl.length <= PHOTO_DATA_URL_MAX && PHOTO_DATA_URL_RE.test(dataUrl)) {
+              return dataUrl;
+            }
+          }
+        }
+
+        throw new Error('사진 용량이 너무 커서 저장할 수 없습니다. 다른 사진을 선택해 주세요.');
+      }
+
+      itemPhotoInput.addEventListener('change', async () => {
+        clearRegisterFeedback();
+        const file = itemPhotoInput.files && itemPhotoInput.files[0];
+        if (!file) {
+          clearSelectedPhoto();
+          return;
+        }
+        if (!file.type || !file.type.startsWith('image/')) {
+          clearSelectedPhoto();
+          showRegisterFeedback('이미지 파일(JPG, PNG, WebP 등)만 선택할 수 있습니다.', 'error');
+          return;
+        }
+
+        isProcessingPhoto = true;
+        registerSubmitBtn.disabled = true;
+        try {
+          const compressedUrl = await compressImageToDataUrl(file);
+          pendingPhotoDataUrl = compressedUrl;
+          photoPreviewImgEl.src = compressedUrl;
+          photoPreviewNameEl.textContent = `${file.name} (${Math.round(compressedUrl.length / 1024)}KB)`;
+          photoPreviewRowEl.classList.remove('hidden');
+        } catch (error) {
+          clearSelectedPhoto();
+          showRegisterFeedback(
+            error instanceof Error ? error.message : '사진 처리 중 오류가 발생했습니다.',
+            'error'
+          );
+        } finally {
+          isProcessingPhoto = false;
+          registerSubmitBtn.disabled = false;
+        }
+      });
+
+      photoClearBtn.addEventListener('click', () => {
+        clearSelectedPhoto();
+      });
+
+      function openPhotoModal(title, src) {
+        photoModalTitleEl.textContent = title || '분실물 사진';
+        photoModalImgEl.src = src;
+        photoModalEl.classList.remove('hidden');
+      }
+
+      function closePhotoModal() {
+        photoModalEl.classList.add('hidden');
+        photoModalImgEl.removeAttribute('src');
+      }
+
+      photoModalCloseBtn.addEventListener('click', closePhotoModal);
+      photoModalEl.addEventListener('click', (event) => {
+        if (event.target === photoModalEl) {
+          closePhotoModal();
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !photoModalEl.classList.contains('hidden')) {
+          closePhotoModal();
+        }
+      });
+
+      // ============================================================
       // Firestore 쓰기 핸들러 (등록 / 반환 완료)
       // ============================================================
       registerForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         clearRegisterFeedback();
 
-        if (!db || !authReady) {
+        if (isProcessingPhoto) {
+          showRegisterFeedback('사진을 압축하고 있습니다. 잠시 후 다시 눌러 주세요.', 'error');
+          return;
+        }
+
+        if (!fb || !db || !authReady) {
           showRegisterFeedback('데이터베이스 연결을 준비 중입니다. 잠시 후 다시 시도해 주세요.', 'error');
           return;
         }
 
         if (!currentUser) {
-          showRegisterFeedback('분실물을 등록하려면 먼저 Google 로그인을 진행해 주세요.', 'error');
-          await signInWithGoogle();
-          return;
+          const ok = await signInWithGoogle();
+          if (!ok || !currentUser) {
+            showRegisterFeedback('분실물을 등록하려면 Google 로그인을 완료해 주세요.', 'error');
+            return;
+          }
         }
 
         if (!currentUser.emailVerified) {
@@ -1507,6 +2061,7 @@
         const itemName = itemNameInput.value.trim().slice(0, ITEM_NAME_MAX);
         const category = itemCategorySelect.value.trim();
         const foundLocation = foundLocationInput.value.trim().slice(0, FOUND_LOCATION_MAX);
+        const memo = itemMemoInput.value.trim().slice(0, MEMO_MAX);
 
         if (!itemName) {
           showRegisterFeedback('물품명을 입력해 주세요.', 'error');
@@ -1527,17 +2082,32 @@
         registerSubmitBtn.disabled = true;
         registerSubmitBtn.textContent = '등록 중...';
 
+        const payload = {
+          itemName,
+          category,
+          foundLocation,
+          status: '보관중',
+          createdBy: currentUser.uid,
+          createdAt: fb.serverTimestamp(),
+          updatedAt: fb.serverTimestamp(),
+        };
+
+        if (memo.length > 0) {
+          payload.memo = memo;
+        }
+
+        if (
+          pendingPhotoDataUrl &&
+          pendingPhotoDataUrl.length <= PHOTO_DATA_URL_MAX &&
+          PHOTO_DATA_URL_RE.test(pendingPhotoDataUrl)
+        ) {
+          payload.photoDataUrl = pendingPhotoDataUrl;
+        }
+
         try {
-          await addDoc(collection(db, COLLECTION_LOST_ITEMS), {
-            itemName,
-            category,
-            foundLocation,
-            status: '보관중',
-            createdBy: currentUser.uid,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
+          await fb.addDoc(fb.collection(db, COLLECTION_LOST_ITEMS), payload);
           registerForm.reset();
+          clearSelectedPhoto();
           showRegisterFeedback(`‘${itemName}’이(가) ‘보관중’ 상태로 등록되었습니다.`, 'success');
         } catch (error) {
           showRegisterFeedback('등록 저장 중 권한 또는 네트워크 오류가 발생했습니다.', 'error');
@@ -1548,15 +2118,57 @@
         }
       });
 
+      async function handleSaveMemo(itemId, rawMemo, buttonEl, cancelBtnEl) {
+        clearListError();
+
+        if (!fb || !db) return;
+
+        if (!currentUser) {
+          const ok = await signInWithGoogle();
+          if (!ok || !currentUser) {
+            showListError('메모를 저장하려면 상단의 Google 로그인을 완료해 주세요.');
+            return;
+          }
+        }
+
+        if (!currentUser.emailVerified) {
+          showListError('이메일 인증이 완료된 Google 계정만 메모를 수정할 수 있습니다.');
+          return;
+        }
+
+        const memo = String(rawMemo || '').trim().slice(0, MEMO_MAX);
+        buttonEl.disabled = true;
+        if (cancelBtnEl) cancelBtnEl.disabled = true;
+        buttonEl.textContent = '저장 중...';
+
+        const docPath = `${COLLECTION_LOST_ITEMS}/${itemId}`;
+        try {
+          await fb.updateDoc(fb.doc(db, COLLECTION_LOST_ITEMS, itemId), {
+            memo,
+            updatedAt: fb.serverTimestamp(),
+          });
+          editingMemoId = null;
+          renderList();
+        } catch (error) {
+          buttonEl.disabled = false;
+          if (cancelBtnEl) cancelBtnEl.disabled = false;
+          buttonEl.textContent = '메모 저장';
+          showListError('메모 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+          handleFirestoreError(error, OperationType.UPDATE, docPath);
+        }
+      }
+
       async function handleMarkReturned(itemId, buttonEl) {
         clearListError();
 
-        if (!db) return;
+        if (!fb || !db) return;
 
         if (!currentUser) {
-          showListError('반환 완료 처리를 하려면 먼저 상단의 Google 로그인을 해 주세요.');
-          await signInWithGoogle();
-          return;
+          const ok = await signInWithGoogle();
+          if (!ok || !currentUser) {
+            showListError('반환 완료 처리를 하려면 상단의 Google 로그인을 완료해 주세요.');
+            return;
+          }
         }
 
         if (!currentUser.emailVerified) {
@@ -1569,10 +2181,10 @@
 
         const docPath = `${COLLECTION_LOST_ITEMS}/${itemId}`;
         try {
-          await updateDoc(doc(db, COLLECTION_LOST_ITEMS, itemId), {
+          await fb.updateDoc(fb.doc(db, COLLECTION_LOST_ITEMS, itemId), {
             status: '반환 완료',
             returnedBy: currentUser.uid,
-            updatedAt: serverTimestamp(),
+            updatedAt: fb.serverTimestamp(),
           });
         } catch (error) {
           buttonEl.disabled = false;
@@ -1585,12 +2197,14 @@
       async function handleDeleteItem(itemId, buttonEl) {
         clearListError();
 
-        if (!db) return;
+        if (!fb || !db) return;
 
         if (!currentUser) {
-          showListError('분실물을 삭제하려면 먼저 상단의 Google 로그인을 해 주세요.');
-          await signInWithGoogle();
-          return;
+          const ok = await signInWithGoogle();
+          if (!ok || !currentUser) {
+            showListError('분실물을 삭제하려면 상단의 Google 로그인을 완료해 주세요.');
+            return;
+          }
         }
 
         if (!currentUser.emailVerified) {
@@ -1603,7 +2217,7 @@
 
         const docPath = `${COLLECTION_LOST_ITEMS}/${itemId}`;
         try {
-          await deleteDoc(doc(db, COLLECTION_LOST_ITEMS, itemId));
+          await fb.deleteDoc(fb.doc(db, COLLECTION_LOST_ITEMS, itemId));
           pendingDeleteId = null;
         } catch (error) {
           buttonEl.disabled = false;
@@ -1618,7 +2232,7 @@
       // ============================================================
       async function testConnection() {
         try {
-          await getDocFromServer(doc(db, 'test', 'connection'));
+          await fb.getDocFromServer(fb.doc(db, 'test', 'connection'));
         } catch (error) {
           if (error instanceof Error && error.message.includes('the client is offline')) {
             console.error('Please check your Firebase configuration.');
@@ -1636,13 +2250,13 @@
         isLoadingItems = true;
         renderList();
 
-        const q = query(
-          collection(db, COLLECTION_LOST_ITEMS),
-          orderBy('createdAt', 'desc'),
-          limit(100)
+        const q = fb.query(
+          fb.collection(db, COLLECTION_LOST_ITEMS),
+          fb.orderBy('createdAt', 'desc'),
+          fb.limit(100)
         );
 
-        unsubscribeItems = onSnapshot(
+        unsubscribeItems = fb.onSnapshot(
           q,
           (snapshot) => {
             clearListError();
@@ -1699,16 +2313,23 @@
 
       async function bootstrapFirebase() {
         try {
-          const cfg = await loadFirebaseConfig();
-          const app = initializeApp(cfg);
-          auth = getAuth(app);
-          db = getFirestore(app, cfg.firestoreDatabaseId);
-          googleProvider = new GoogleAuthProvider();
+          const [cfg, appMod, authMod, fsMod] = await Promise.all([
+            loadFirebaseConfig(),
+            import('https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js'),
+          ]);
+
+          fb = { ...appMod, ...authMod, ...fsMod };
+          const app = fb.initializeApp(cfg);
+          auth = fb.getAuth(app);
+          db = fb.getFirestore(app, cfg.firestoreDatabaseId);
+          googleProvider = new fb.GoogleAuthProvider();
 
           testConnection();
           subscribeLostItems();
 
-          onAuthStateChanged(auth, (user) => {
+          fb.onAuthStateChanged(auth, (user) => {
             currentUser = user;
             authReady = true;
             updateAuthUI();
@@ -1724,6 +2345,7 @@
 
       updateAuthUI();
       bootstrapFirebase();
+      })();
     </script>
   </body>
 </html>

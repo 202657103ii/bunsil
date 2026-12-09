@@ -44,6 +44,8 @@ service cloud.firestore {
           'itemName',
           'category',
           'foundLocation',
+          'photoDataUrl',
+          'memo',
           'status',
           'createdBy',
           'returnedBy',
@@ -58,6 +60,16 @@ service cloud.firestore {
         && data.foundLocation is string
         && data.foundLocation.size() >= 1
         && data.foundLocation.size() <= 100
+        && (!('photoDataUrl' in data) || (
+          data.photoDataUrl is string
+          && data.photoDataUrl.size() >= 20
+          && data.photoDataUrl.size() <= 80000
+          && data.photoDataUrl.matches('^data:image/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$')
+        ))
+        && (!('memo' in data) || (
+          data.memo is string
+          && data.memo.size() <= 300
+        ))
         && data.status is string
         && data.status in ['보관중', '반환 완료']
         && isValidId(data.createdBy)
@@ -81,21 +93,38 @@ service cloud.firestore {
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
-      // Authenticated state transition only: '보관중' -> '반환 완료' (Terminal lock)
+      // Authenticated actions while '보관중' (Terminal lock once '반환 완료')
       allow update: if isVerifiedUser()
         && isValidId(itemId)
         && isValidLostItem(incoming())
         && existing().status == '보관중'
-        && incoming().status == '반환 완료'
-        && incoming().returnedBy == request.auth.uid
         && incoming().createdBy == existing().createdBy
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
-          'status',
-          'returnedBy',
-          'updatedAt'
-        ]);
+        && (!('photoDataUrl' in existing()) ? !('photoDataUrl' in incoming()) : ('photoDataUrl' in incoming() && incoming().photoDataUrl == existing().photoDataUrl))
+        && (
+          // Action 1: Mark Returned ('보관중' -> '반환 완료')
+          (
+            incoming().status == '반환 완료'
+            && incoming().returnedBy == request.auth.uid
+            && (!('memo' in existing()) ? !('memo' in incoming()) : ('memo' in incoming() && incoming().memo == existing().memo))
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'returnedBy',
+              'updatedAt'
+            ])
+          )
+          ||
+          // Action 2: Update Memo while '보관중'
+          (
+            incoming().status == '보관중'
+            && !('returnedBy' in incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'memo',
+              'updatedAt'
+            ])
+          )
+        );
 
       // Authenticated deletion allowed for verified desk users
       allow delete: if isVerifiedUser() && isValidId(itemId);

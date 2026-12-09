@@ -7,6 +7,8 @@
 4. 상태 전환(`update`)은 `existing().status == '보관중'`인 문서에 대해서만 `'반환 완료'`로 1회 전환할 수 있으며, `status`, `returnedBy`, `updatedAt` 외 필드는 변경할 수 없다(Terminal State Lock).
 5. `itemName`(1~80자), `foundLocation`(1~100자), `category`(허용 6종 enum), 문서 ID(`^[a-zA-Z0-9_\-]+$`, <=128자) 검증을 통해 리소스 중독 및 섀도우 필드를 차단한다.
 6. 문서 삭제(`delete`)는 Google 로그인 및 이메일 인증을 완료한 사용자에게만 허용한다.
+7. 선택 필드 `photoDataUrl`은 `data:image/(jpeg|webp|png);base64,...` 형식 및 80,000바이트 이하로 제한하며 생성 후 수정할 수 없다.
+8. 선택 필드 `memo`는 300자 이하 문자열로 제한하며, `'보관중'` 상태일 때만 인증 사용자가 `memo`와 `updatedAt`만 수정할 수 있다.
 
 ## 2. Adversarial Payloads ("Dirty Dozen")
 1. **Unauthenticated Create**: 비로그인 사용자가 `lost_items/doc1` 생성 시도 -> `PERMISSION_DENIED`
